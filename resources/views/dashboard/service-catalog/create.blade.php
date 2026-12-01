@@ -55,7 +55,7 @@
                     <div class="row">
 
                         {{-- نام خدمت --}}
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-3 mb-3">
                             <label class="form-label">
                                 نام خدمت <span class="text-danger">*</span>
                             </label>
@@ -69,7 +69,7 @@
                         </div>
 
                         {{-- دسته بندی --}}
-                        <div class="col-md-6 mb-3">
+                        <div class="col-md-3 mb-3">
                             <label class="form-label">
                                 دسته‌بندی <span class="text-danger">*</span>
                             </label>
@@ -91,7 +91,7 @@
                         </div>
 
                         {{-- قیمت پایه --}}
-                        <div class="col-md-6 mb-2">
+                        <div class="col-md-3 mb-2">
                             <label class="form-label">
                                 قیمت پایه <span class="text-danger">*</span>
                             </label>
@@ -112,7 +112,7 @@
                         </div>
 
                         {{-- پیش پرداخت --}}
-                        <div class="col-md-6 mb-2">
+                        <div class="col-md-3 mb-2">
                             <label class="form-label">
                                 درصد پیش‌پرداخت <span class="text-danger">*</span>
                             </label>
@@ -142,9 +142,6 @@
 
                         <div>
                             <h6>درصد خدمت در قراردادها</h6>
-                            <small>
-                                برای هر قالب قرارداد، درصد اختصاصی این خدمت را مشخص کنید.
-                            </small>
                         </div>
 
                         <span class="contract-count">
@@ -215,30 +212,28 @@
 
     <style>
         .service-page {
-            height: calc(100vh - 105px);
-            overflow: hidden;
-            padding: 0 12px;
+            width: 100%;
+            padding: 0 12px 20px;
         }
 
         .service-card {
-            height: 100%;
+            width: 100%;
+            height: auto;
             background: #fff;
             border-radius: 18px;
-            padding: 20px 24px;
+            padding: 24px;
             box-shadow: 0 3px 18px rgba(0, 0, 0, .04);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
         }
 
+        /* Header */
         .card-header-custom {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding-bottom: 14px;
+            gap: 16px;
+            padding-bottom: 16px;
+            margin-bottom: 22px;
             border-bottom: 1px solid #f0eded;
-            margin-bottom: 14px;
-            flex-shrink: 0;
         }
 
         .card-header-custom h5 {
@@ -246,31 +241,28 @@
             font-size: 17px;
         }
 
-        #serviceForm {
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            min-height: 0;
-            overflow: hidden;
+        .card-header-custom p {
+            color: #999;
+            font-size: 12px;
         }
 
+        /* Form sections */
         .form-section {
-            margin-bottom: 12px;
-            flex-shrink: 0;
+            margin-bottom: 24px;
         }
 
         .section-title {
             display: flex;
             align-items: center;
             gap: 12px;
-            margin-bottom: 14px;
+            margin-bottom: 18px;
         }
 
         .section-title h6 {
-            font-weight: 700;
             margin-bottom: 4px;
             color: #38323a;
             font-size: 14px;
+            font-weight: 700;
         }
 
         .section-title small {
@@ -279,16 +271,16 @@
         }
 
         .section-icon {
-            width: 38px;
-            height: 38px;
-            border-radius: 11px;
-            background: #f9eeee;
-            color: #C79493;
+            width: 40px;
+            height: 40px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 16px;
             flex-shrink: 0;
+            border-radius: 11px;
+            background: #f9eeee;
+            color: #C79493;
+            font-size: 16px;
         }
 
         .contract-icon {
@@ -296,20 +288,22 @@
             color: #80649d;
         }
 
+        /* Inputs */
         .form-label {
+            margin-bottom: 8px;
+            color: #514b54;
             font-size: 13px;
             font-weight: 600;
-            color: #514b54;
-            margin-bottom: 7px;
         }
 
         .form-control,
         .form-select {
+            min-height: 42px;
+            padding: 9px 13px;
             border: 1px solid #e8e4e5;
             border-radius: 10px;
-            padding: 9px 13px;
             font-size: 13px;
-            min-height: 40px;
+            transition: border-color .2s, box-shadow .2s;
         }
 
         .form-control:focus,
@@ -318,10 +312,11 @@
             box-shadow: 0 0 0 3px rgba(199, 148, 147, .10);
         }
 
+        /* Input groups */
         .custom-input-group {
+            overflow: hidden;
             border: 1px solid #e8e4e5;
             border-radius: 10px;
-            overflow: hidden;
             transition: .2s;
         }
 
@@ -337,72 +332,51 @@
         }
 
         .custom-input-group .input-group-text {
-            background: #faf6f6;
+            padding: 0 15px;
             border: none;
+            background: #faf6f6;
             color: #986f6e;
             font-size: 12px;
             font-weight: 600;
-            padding: 0 15px;
         }
 
+        /* Contracts */
         .contract-section {
-            padding-top: 14px;
+            padding-top: 20px;
             border-top: 1px solid #f0eded;
-            display: flex;
-            flex-direction: column;
-            flex: 1;
-            min-height: 0;
-            margin-bottom: 10px;
         }
 
         .contract-section .section-title {
-            flex-shrink: 0;
+            margin-bottom: 16px;
         }
 
         .contract-count {
             margin-right: auto;
-            background: #f8f1f1;
-            color: #a57978;
             padding: 6px 12px;
             border-radius: 20px;
+            background: #f8f1f1;
+            color: #a57978;
             font-size: 11px;
             font-weight: 600;
             white-space: nowrap;
         }
 
         .contract-list {
-            overflow-y: auto;
-            min-height: 0;
-            padding: 2px 4px 2px 8px;
-            scrollbar-width: thin;
-            scrollbar-color: #d8b9b8 #f8f5f5;
-
-            /* ← این سه خط اضافه شود */
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 8px;
-            align-content: start;
-        }
-
-        .contract-list::-webkit-scrollbar {
-            width: 5px;
-        }
-
-        .contract-list::-webkit-scrollbar-thumb {
-            background: #d8b9b8;
-            border-radius: 10px;
+            gap: 10px;
         }
 
         .contract-item {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            gap: 20px;
-            padding: 10px 14px;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 12px 14px;
+            margin: 0;
             border: 1px solid #eee9e9;
-            background: #fdfcfc;
             border-radius: 11px;
-            margin-bottom: 8px;
+            background: #fdfcfc;
             transition: .2s;
         }
 
@@ -417,61 +391,68 @@
         }
 
         .contract-name {
-            font-weight: 700;
-            font-size: 13px;
             color: #39333b;
+            font-size: 13px;
+            font-weight: 700;
         }
 
         .contract-percentage {
-            width: 150px;
+            width: 120px;
             flex-shrink: 0;
         }
 
+        /* Empty contracts */
         .empty-contracts {
-            text-align: center;
-            padding: 25px 15px;
-            background: #faf8f8;
+            grid-column: 1 / -1;
+            padding: 30px 15px;
             border-radius: 12px;
+            background: #faf8f8;
             color: #999;
+            text-align: center;
         }
 
         .empty-contracts i {
-            font-size: 26px;
+            display: block;
             margin-bottom: 10px;
             color: #c5a3a3;
+            font-size: 26px;
         }
 
+        /* Footer */
         .form-footer {
-            border-top: 1px solid #f0eded;
-            padding-top: 12px;
             display: flex;
             justify-content: flex-end;
             gap: 10px;
-            flex-shrink: 0;
+            padding-top: 18px;
+            margin-top: 24px;
+            border-top: 1px solid #f0eded;
+        }
+
+        .submit-btn,
+        .cancel-btn {
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
         }
 
         .submit-btn {
-            background: #C79493;
-            color: white;
+            padding: 10px 28px;
             border: none;
-            border-radius: 10px;
-            padding: 9px 28px;
-            font-size: 13px;
-            font-weight: 700;
+            background: #C79493;
+            color: #fff;
         }
 
         .submit-btn:hover {
             background: #ad7776;
-            color: white;
+            color: #fff;
         }
 
         .cancel-btn {
+            padding: 9px 18px;
             border: 1px solid #e8dada;
-            color: #987675;
             background: #fff;
-            border-radius: 10px;
-            padding: 8px 18px;
-            font-size: 13px;
+            color: #987675;
         }
 
         .cancel-btn:hover {
@@ -479,29 +460,59 @@
             color: #8d6261;
         }
 
-        @media(max-width: 768px) {
+        /* Responsive */
+        @media (max-width: 768px) {
             .service-page {
-                height: calc(100vh - 90px);
+                padding: 0 8px 16px;
             }
 
             .service-card {
-                padding: 14px;
+                padding: 16px;
+                border-radius: 14px;
             }
 
-            .contract-item {
-                gap: 10px;
-            }
-
-            .contract-percentage {
-                width: 110px;
+            .card-header-custom {
+                align-items: flex-start;
             }
 
             .section-title {
                 flex-wrap: wrap;
             }
 
+            .contract-list {
+                grid-template-columns: 1fr;
+            }
+
             .contract-count {
-                margin-right: 0;
+                margin-right: auto;
+            }
+
+            .contract-percentage {
+                width: 100px;
+            }
+
+            .form-footer {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .card-header-custom {
+                flex-direction: column;
+            }
+
+            .card-header-custom .cancel-btn {
+                align-self: flex-start;
+            }
+
+            .contract-item {
+                gap: 8px;
+                padding: 10px;
+            }
+
+            .form-footer>* {
+                flex: 1;
+                text-align: center;
             }
         }
     </style>
