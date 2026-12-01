@@ -211,6 +211,15 @@
             d.getElementsByTagName("head")[0].appendChild(g);
         }();
     </script>
+    <script>
+    window.addEventListener('goftino_ready', function () {
+        const widget = document.getElementById('goftino_w');
+        if (widget) {
+            widget.style.setProperty('left', '20px', 'important');
+            widget.style.setProperty('right', 'auto', 'important');
+        }
+    });
+</script>
 </body>
 
 </html>
