@@ -240,7 +240,8 @@
 
                             <div class="position-relative">
                                 <input type="text" class="form-control" name="birthDate" id="birthDate"
-                                    placeholder="1404/01/11" autocomplete="off" value="{{ Auth::user()->birthDate }}">
+                                    placeholder="1404/01/11" autocomplete="off"
+                                    value="{{ old('birthDate', Auth::user()->birthDate ? Jdate(Auth::user()->birthDate)->format('Y/m/d') : '') }}">>
                                 <i class="fas fa-calendar-alt position-absolute"
                                     style="left: 15px; top: 50%; transform: translateY(-50%); pointer-events: none;">
                                 </i>
@@ -698,7 +699,7 @@
             format: 'YYYY/MM/DD',
             autoClose: true,
             initialValue: false,
-            persianDigit: false, // خروجی با اعداد انگلیسی
+            persianDigit: false,
             observer: true,
             altField: '#birthDate',
             altFormat: 'YYYY/MM/DD'
