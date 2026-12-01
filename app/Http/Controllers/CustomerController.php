@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Reservation;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
+
+class CustomerController extends Controller
+{
+    public function index($reservation = null)
+    {
+        $user = Auth::user();
+
+        // نمایش جزئیات نوبت
+        if ($reservation !== null) {
+            if (!$user->hasRole('admin')) {
+                abort(403);
+            }
+
+            return $this->reservationDetails($reservation);
+        }
+
+        // لیست نوبت‌ها (کد قبلی)
+        $query = Reservation::with([
+            'costumer',
+            'operator',
+            'organ',
+            'services.organService.service',
+            'financial',
+        ]);
+
+        if ($user->hasRole('manager')) {
+            $organ = $user->organSelected;
+
+            if (!$organ) {
+                return redirect()->back()->with('fail', 'صنف معتبر نمی‌باشد');
+            }
+
+            $query->where('organ_id', $organ->id);
+
+        } elseif ($user->hasRole('operator')) {
+            $query->where('operator_id', $user->id);
+
+        } elseif (!$user->hasRole('admin')) {
+            abort(403);
+        }
+
+        $reservations = $query->orderByDesc('start_at')->get();
+
+        return view('dashboard.customers.index', compact('reservations'));
+    }
+
+    // نمایش صفحه جزئیات نوبت
+    private function reservationDetails($id)
+    {
+        $reservation = Reservation::with([
+            'costumer',
+            'operator',
+            'organ',
+            'services.organService.service',
+            'financial',
+        ])->findOrFail($id);
+
+        return view('dashboard.customers.reservation', compact('reservation'));
+    }
+
+    // ویرایش نوبت
+    public function updateReservation(Request $request, $id)
+    {
+        if (!Auth::user()->hasRole('admin')) {
+            abort(403);
+        }
+
+        $reservation = Reservation::findOrFail($id);
+
+        $validated = $request->validate([
+            'start_at' => 'required|date',
+            'end_at' => 'required|date|after:start_at',
+            'status' => 'required|in:pending,paid,canceled,done',
+            'total_price' => 'required|numeric|min:0',
+            'oprator_price' => 'nullable|numeric|min:0',
+        ]);
+
+        $start = Carbon::parse($validated['start_at']);
+        $end = Carbon::parse($validated['end_at']);
+
+        // بررسی تداخل زمانی آرایشگر
+        $conflict = Reservation::where('operator_id', $reservation->operator_id)
+            ->where('id', '!=', $reservation->id)
+            ->where('status', '!=', 'canceled')
+            ->where('start_at', '<', $end)
+            ->where('end_at', '>', $start)
+            ->exists();
+
+        if ($conflict) {
+            return back()
+                ->withInput()
+                ->with('fail', 'این آرایشگر در این بازه زمانی نوبت دیگری دارد.');
+        }
+
+        DB::transaction(function () use ($reservation, $validated, $start, $end) {
+            $reservation->update([
+                'start_at' => $start,
+                'end_at' => $end,
+                'status' => $validated['status'],
+                'total_price' => $validated['total_price'],
+                'oprator_price' => $validated['oprator_price'] ?? 0,
+            ]);
+        });
+
+        return redirect()
+            ->route('customers.index', ['reservation' => $reservation->id])
+            ->with('success', 'نوبت با موفقیت ویرایش شد.');
+    }
+
+    // حذف نوبت
+    public function deleteReservation($id)
+    {
+        if (!Auth::user()->hasRole('admin')) {
+            abort(403);
+        }
+
+        $reservation = Reservation::findOrFail($id);
+
+        $reservation->delete();
+
+        return redirect()
+            ->route('customers.index')
+            ->with('success', 'نوبت با موفقیت حذف شد.');
+    }
+}
