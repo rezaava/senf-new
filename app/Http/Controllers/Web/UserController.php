@@ -136,6 +136,6 @@ class UserController extends Controller
 
         $user->save();
 
-        return redirect()->back()->with('success', 'پروفایل با موفقیت تکمیل شد.');
+        return redirect()->route('home')->with('success', 'پروفایل با موفقیت تکمیل شد.');
     }
 }

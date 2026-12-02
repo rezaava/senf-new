@@ -644,7 +644,8 @@
 
                             <li class="nav-item {{ request()->routeIs('oporatorNoOrgan.list') ? 'activeLi' : '' }}">
                                 <a class="nav-link {{ request()->routeIs('oporatorNoOrgan.list') ? 'active1' : '' }}"
-                                    href="{{ route('oporatorNoOrgan.list') }}" id="add-list"> درخواست های ارایشگر بدون سالن </a>
+                                    href="{{ route('oporatorNoOrgan.list') }}" id="add-list"> درخواست های ارایشگر
+                                    بدون سالن </a>
                             </li>
                         </ul>
                     </div>
@@ -849,10 +850,24 @@
                 </a>
             </li> --}}
 
+
+            @php
+                $managerOrgan = Auth::user()->OrganManaging->first();
+            @endphp
+
+            @if ($managerOrgan)
+                <li class="nav-item">
+                    <span class="nav-link" data-bs-toggle="modal" data-bs-target="#editOrganModal">
+                        <i class="fa-solid fa-pen ms-1"></i>
+                        <span class="menu-label">ویرایش اطلاعات سالن</span>
+                    </span>
+                </li>
+            @endif
+
             <li class="nav-item">
                 <a class="nav-link {{ request()->routeIs('') ? 'active' : '' }}" href="/">
                     <i class="fa-solid fa-reply-all"></i>
-                    <span class="menu-label">بازگشت به سایت </span>
+                    <span class="menu-label">بازگشت به سایت</span>
                 </a>
             </li>
 
@@ -865,3 +880,119 @@
 
         </ul>
     </div>
+
+    @php
+        $managerOrgan = Auth::user()->OrganManaging->first();
+    @endphp
+
+    @if ($managerOrgan)
+        <div class="modal fade" id="editOrganModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content" style="border:0;border-radius:18px;overflow:hidden">
+                    <div class="modal-header" style="background:#faf6f5">
+                        <h5 class="modal-title">ویرایش اطلاعات سالن</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <form action="{{ route('dashboard.organ.update', $managerOrgan->id) }}" method="POST">
+                        @csrf
+
+                        <div class="modal-body text-start" style="max-height:65vh;overflow-y:auto">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">نام سالن *</label>
+                                    <input type="text" name="name" class="form-control"
+                                        value="{{ $managerOrgan->name }}" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">شماره تلفن</label>
+                                    <input type="text" name="phone" class="form-control"
+                                        value="{{ $managerOrgan->phone }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">شماره موبایل *</label>
+                                    <input type="text" name="mobile" class="form-control"
+                                        value="{{ $managerOrgan->mobile }}" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">ایمیل</label>
+                                    <input type="email" name="email" class="form-control"
+                                        value="{{ $managerOrgan->email }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">کد پستی</label>
+                                    <input type="text" name="postalCode" class="form-control"
+                                        value="{{ $managerOrgan->postalCode }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">اینستاگرام</label>
+                                    <input type="text" name="instagram" class="form-control"
+                                        value="{{ $managerOrgan->instagram }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">تلگرام</label>
+                                    <input type="text" name="telegram" class="form-control"
+                                        value="{{ $managerOrgan->telegram }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">واتساپ</label>
+                                    <input type="text" name="whatsapp" class="form-control"
+                                        value="{{ $managerOrgan->whatsapp }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">لینکدین</label>
+                                    <input type="text" name="linkedin" class="form-control"
+                                        value="{{ $managerOrgan->linkedin }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">ایتا</label>
+                                    <input type="text" name="eitaa" class="form-control"
+                                        value="{{ $managerOrgan->eitaa }}">
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label class="form-label">روبیکا</label>
+                                    <input type="text" name="rubika" class="form-control"
+                                        value="{{ $managerOrgan->rubika }}">
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">آدرس</label>
+                                    <textarea name="address" class="form-control" rows="2" required>{{ $managerOrgan->address }}</textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">ادامه آدرس</label>
+                                    <textarea name="address_details" class="form-control" rows="2">{{ $managerOrgan->address_details }}</textarea>
+                                </div>
+
+                                <div class="col-12">
+                                    <label class="form-label">توضیحات سالن</label>
+                                    <textarea name="description" class="form-control" rows="3">{{ $managerOrgan->description }}</textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                                انصراف
+                            </button>
+                            <button type="submit" class="btn" style="background:#C79493;color:white">
+                                <i class="fa-solid fa-check ms-1"></i>
+                                ذخیره تغییرات
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    @endif
