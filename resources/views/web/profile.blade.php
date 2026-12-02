@@ -119,7 +119,6 @@
                     @endforeach
                 </div>
             </div>
-
             <!-- سوالات متداول -->
             <div class="faq-section fade-in">
                 <div class="section-title">
@@ -127,49 +126,21 @@
                     سوالات متداول
                 </div>
 
-                <div class="faq-item">
-                    <div class="faq-question">
-                        چگونه نوبت رزرو کنم؟
-                        <i class="bi bi-chevron-down faq-arrow"></i>
+                @forelse($faqs as $faq)
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            {{ $faq->title }}
+                            <i class="bi bi-chevron-down faq-arrow"></i>
+                        </div>
+                        <div class="faq-answer">
+                            {{ $faq->answer }}
+                        </div>
                     </div>
-                    <div class="faq-answer">
-                        برای رزرو نوبت، به صفحه خدمات مورد نظر رفته و دکمه "رزرو نوبت" را انتخاب کنید. سپس تاریخ و زمان
-                        مورد نظر خود را انتخاب نمایید.
+                @empty
+                    <div class="text-center text-muted py-3">
+                        سوالی برای نمایش وجود ندارد.
                     </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        چگونه نوبت خود را لغو کنم؟
-                        <i class="bi bi-chevron-down faq-arrow"></i>
-                    </div>
-                    <div class="faq-answer">
-                        برای لغو نوبت، به بخش "نوبت‌های من" رفته و نوبت مورد نظر را انتخاب کنید. سپس گزینه "لغو نوبت" را
-                        انتخاب نمایید.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        چگونه کیف پول خود را شارژ کنم؟
-                        <i class="bi bi-chevron-down faq-arrow"></i>
-                    </div>
-                    <div class="faq-answer">
-                        برای شارژ کیف پول، به بخش "کیف پول" رفته و مبلغ مورد نظر را انتخاب کنید. سپس با درگاه پرداخت
-                        امن، عملیات شارژ را انجام دهید.
-                    </div>
-                </div>
-
-                <div class="faq-item">
-                    <div class="faq-question">
-                        چگونه با پشتیبانی تماس بگیرم؟
-                        <i class="bi bi-chevron-down faq-arrow"></i>
-                    </div>
-                    <div class="faq-answer">
-                        برای تماس با پشتیبانی، می‌توانید از طریق شماره ۰۲۱-۱۲۳۴۵۶۷۸ در ساعات اداری تماس حاصل فرمایید یا
-                        از طریق چت آنلاین در اپلیکیشن با ما در ارتباط باشید.
-                    </div>
-                </div>
+                @endforelse
             </div>
 
             @if (Auth::user()->hasRole('admin') || Auth::user()->hasRole('manager') || Auth::user()->hasRole('operator'))

@@ -15,6 +15,7 @@ use App\Http\Controllers\ContractTemplateController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\FAQController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EducationalVideoController;
 use App\Http\Controllers\FavoriteController;
@@ -213,13 +214,20 @@ Route::middleware(['auth', 'role:admin|manager|operator|user'])->group(function 
     // user requests
     Route::prefix('/myRequest')->group(function () {
         Route::get('/', [RequestController::class, 'list'])->name('myRequest.list');
-        // Route::get('/edit', [OrganController::class,'edit'])->name('request.edit');
+        // Route::get('/edit', [OrgFanController::class,'edit'])->name('request.edit');
         // Route::post('/update', [OrganController::class,'update'])->name('request.update');
         Route::post('/send/{id}', [RequestController::class, 'status'])->name('myRequest.status');
         Route::get('/{id}', [RequestController::class, 'show'])->name('myRequest.show');
     });
 
     Route::prefix('/dashboard')->group(function () {
+        // FAQs
+        Route::prefix('/faqs')->name('faqs.')->group(function () {
+            Route::get('/', [FAQController::class, 'index'])->name('index');
+            Route::post('/', [FAQController::class, 'store'])->name('store');
+            Route::post('/{id}', [FAQController::class, 'update'])->name('update');
+            Route::get('/{id}', [FAQController::class, 'destroy'])->name('destroy');
+        });
         Route::prefix('/course')->group(function () {
             Route::get('/new', [CourseController::class, 'new'])->name('course.new');
             Route::post('/new', [CourseController::class, 'newPost'])->name('course.newPost');

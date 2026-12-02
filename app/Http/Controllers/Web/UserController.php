@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\City;
+use App\Models\FAQ;
 use App\Models\User;
 use App\Services\OperatorSalonService;
 use Illuminate\Http\Request;
@@ -17,15 +18,14 @@ class UserController extends Controller
     {
         $cities = City::where('parent', null)->get();
 
-        // سالن‌هایی که کاربر در آن‌ها عضو فعال است + سالن انتخاب‌شده‌ی فعلی
         $salons = $this->salons->presentFor(auth()->user());
         $currentSalon = collect($salons)->firstWhere('is_current', true);
 
-        // دکمه‌ی «تغییر سالن» فقط وقتی معنا دارد که کاربر الان داخل یک سالن باشد
-        // و بیش از یک سالن هم در دسترسش باشد.
         $canSwitchSalon = $currentSalon && count($salons) > 1;
 
-        return view('web.profile', compact('cities', 'salons', 'currentSalon', 'canSwitchSalon'));
+        $faqs = FAQ::latest()->get();
+
+        return view('web.profile', compact('cities','salons','currentSalon','canSwitchSalon','faqs'));
     }
 
     /**

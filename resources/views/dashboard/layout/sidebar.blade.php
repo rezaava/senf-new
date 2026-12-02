@@ -459,6 +459,11 @@
                                     href="{{ route('site-rules.edit') }}" id="add-list"> قوانین </a>
                             </li>
 
+                            <li class="nav-item {{ request()->routeIs('faqs.index') ? 'activeLi' : '' }}">
+                                <a class="nav-link {{ request()->routeIs('faqs.index') ? 'active1' : '' }}"
+                                    href="{{ route('faqs.index') }}" id="add-list"> سوالات پر تکرار </a>
+                            </li>
+
                             <li class="nav-item {{ request()->routeIs('course.list') ? 'activeLi' : '' }}">
                                 <a class="nav-link {{ request()->routeIs('course.list') ? 'active1' : '' }}"
                                     href="{{ route('course.list') }}" id="add-list"> دوره های آموزشی </a>
