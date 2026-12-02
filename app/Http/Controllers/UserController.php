@@ -229,7 +229,7 @@ class UserController extends Controller
         $user->birthDate = $gregorianDate;
 
         if ($request->hasFile('image')) {
-            $directory = public_path('uploads/users');
+            $directory = ('uploads/users');
 
             if (!file_exists($directory)) {
                 mkdir($directory, 0755, true);
@@ -246,14 +246,14 @@ class UserController extends Controller
 
             // حذف تصویر قبلی
             if ($oldImage && str_starts_with($oldImage, 'uploads/users/')) {
-                $oldImagePath = public_path($oldImage);
+                $oldImagePath = ($oldImage);
 
                 if (file_exists($oldImagePath)) {
                     unlink($oldImagePath);
                 }
             }
         }
-        
+
         if ($request->filled('password')) {
             $user->password = $request->password;
         }

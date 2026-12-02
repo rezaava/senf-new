@@ -264,22 +264,6 @@
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="image" class="form-label">تصویر پروفایل</label>
-
-                            <div class="mb-2">
-                                <img id="imagePreview"
-                                    src="{{ $user->image ? asset($user->image) : asset('files/no-image.png') }}"
-                                    style="width:100px;height:100px;object-fit:cover;border-radius:12px;border:1px solid #E6D2D1">
-                            </div>
-
-                            <input type="file" class="form-control @error('image') is-invalid @enderror" id="image"
-                                name="image">
-
-                            @error('image')
-                                <small class="error-text">{{ $message }}</small>
-                            @enderror
-                        </div>
-                        <div class="col-md-6 mb-3">
                             <label for="name" class="form-label">
                                 نام و نام خانوادگی <span class="text-danger">*</span>
                             </label>
@@ -317,6 +301,22 @@
                                 id="birthDate" name="birthDate" readonly placeholder="روی تقویم کلیک کنید"
                                 value="{{ old('birthDate') ?? ($user->birthDate ? \Morilog\Jalali\Jalalian::fromCarbon(\Carbon\Carbon::parse($user->birthDate))->format('Y/m/d') : '') }}">
                             @error('birthDate')
+                                <small class="error-text">{{ $message }}</small>
+                            @enderror
+                        </div>
+                        <div class="col-md-12 mb-3">
+                            <label for="image" class="form-label">تصویر پروفایل</label>
+
+                            <div class="mb-2">
+                                <img id="imagePreview"
+                                    src="{{ $user->image ? asset($user->image) : asset('files/no-image.png') }}"
+                                    style="width:100px;height:100px;object-fit:cover;border-radius:12px;border:1px solid #E6D2D1">
+                            </div>
+
+                            <input type="file" class="form-control @error('image') is-invalid @enderror" id="image"
+                                name="image">
+
+                            @error('image')
                                 <small class="error-text">{{ $message }}</small>
                             @enderror
                         </div>
