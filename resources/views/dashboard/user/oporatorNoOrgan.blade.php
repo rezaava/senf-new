@@ -1,4 +1,5 @@
 @extends('dashboard.layout.master')
+
 @section('title')
     <title>اپراتورها</title>
 
@@ -73,7 +74,6 @@
             font-weight: 700;
         }
 
-        /* جدول */
         .modern-table {
             width: 100%;
             border-collapse: separate;
@@ -114,12 +114,12 @@
             vertical-align: middle;
         }
 
-        /* آواتار + نام */
         .user-cell {
             display: flex;
             align-items: center;
             gap: 10px;
             justify-content: flex-start;
+            min-width: 150px;
         }
 
         .user-avatar {
@@ -139,116 +139,30 @@
         .user-name {
             font-weight: 600;
             color: var(--text-main);
+            white-space: nowrap;
         }
 
-        /* نقش */
-        .role-badge {
-            background: var(--accent-color);
-            color: var(--primary-color);
-            padding: 4px 10px;
-            border-radius: 12px;
-            font-size: 11px;
-            font-weight: 600;
-            display: inline-block;
+        .table-text {
+            min-width: 120px;
+            white-space: nowrap;
         }
 
-        /* وضعیت */
-        .status-badge {
-            padding: 5px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
+        .address-text {
+            min-width: 280px;
+            max-width: 450px;
+            white-space: normal;
+            line-height: 2;
         }
 
-        .status-pending {
-            background: #FFF8E1;
-            color: #B8860B;
+        .description-text {
+            min-width: 180px;
+            max-width: 300px;
+            white-space: normal;
+            line-height: 2;
         }
 
-        .status-approved {
-            background: #E8F5E9;
-            color: #2E7D32;
-        }
-
-        .status-rejected {
-            background: #FFEBEE;
-            color: #C62828;
-        }
-
-        .status-none {
-            background: #F5F5F5;
-            color: #999;
-        }
-
-        /* دکمه‌های عملیات */
-        .action-btn {
-            width: 34px;
-            height: 34px;
-            border-radius: 10px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            border: none;
-            transition: 0.3s;
-            text-decoration: none;
-            font-size: 13px;
-            cursor: pointer;
-        }
-
-        .btn-view {
-            background: #E3F2FD;
-            color: #1565C0;
-        }
-
-        .btn-view:hover {
-            background: #1565C0;
-            color: white;
-        }
-
-        .btn-edit {
-            background: #E8F5E9;
-            color: #2E7D32;
-        }
-
-        .btn-edit:hover {
-            background: #2E7D32;
-            color: white;
-        }
-
-        .btn-delete {
-            background: #FFEBEE;
-            color: #C62828;
-        }
-
-        .btn-delete:hover {
-            background: #C62828;
-            color: white;
-        }
-
-        .btn-hours {
-            background: #FFF3E0;
-            color: #E65100;
-            padding: 0 10px;
-            width: auto;
-            gap: 4px;
-            font-size: 11px;
-            font-weight: 600;
-        }
-
-        .btn-hours:hover {
-            background: #E65100;
-            color: white;
-        }
-
-        .action-cell {
-            display: flex;
-            gap: 6px;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
+        .empty-value {
+            color: #BDBDBD;
         }
     </style>
 @endsection
@@ -256,16 +170,19 @@
 @section('onvan')
     کاربران
 @endsection
+
 @section('body')
     <div class="col px-5">
         <div class="row mt-4 p-4 rounded-4 shadow bg-white">
-            {{-- هدر صفحه --}}
+
             <div class="page-head">
                 <h5 class="page-title">اپراتورها</h5>
+
                 <div class="d-flex align-items-center gap-3">
                     <span class="stat-badge">
                         {{ number_format($users->count()) }} اپراتور
                     </span>
+
                     @if (Auth::user()->hasRole('admin'))
                         <a href="{{ route('user.create') }}" class="btn-add">
                             <i class="fa-solid fa-plus"></i>
@@ -275,11 +192,13 @@
                 </div>
             </div>
 
-            {{-- جدول --}}
             @if ($users->isEmpty())
                 <div class="text-center py-5">
-                    <i class="fa-solid fa-users-slash fa-3x mb-3" style="color: var(--there-color);"></i>
-                    <p style="color: var(--text-secondary); margin: 0;">هنوز اپراتوری ثبت نشده است</p>
+                    <i class="fa-solid fa-users-slash fa-3x mb-3"
+                        style="color: var(--there-color);"></i>
+                    <p style="color: var(--text-secondary); margin: 0;">
+                        هنوز اپراتوری ثبت نشده است
+                    </p>
                 </div>
             @else
                 <div class="table-responsive">
@@ -288,15 +207,19 @@
                             <tr>
                                 <th>نام</th>
                                 <th>شماره تلفن</th>
+                                <th>موبایل</th>
                                 <th>ایمیل</th>
                                 <th>کد پستی</th>
+                                <th>تاریخ میلادی</th>
+                                <th>تاریخ شمسی</th>
+                                <th>توضیحات</th>
                                 <th>آدرس</th>
-                                <th>عرض جغرافیایی</th>
-                                <th>طول جغرافیایی</th>
+                                <th>جزئیات آدرس</th>
                             </tr>
                         </thead>
+
                         <tbody>
-                            @foreach ($users as $key => $user)
+                            @foreach ($users as $user)
                                 @php
                                     $details = is_array($user->details)
                                         ? $user->details
@@ -311,29 +234,73 @@
                                             <span class="user-avatar">
                                                 {{ mb_substr($user->name ?? '؟', 0, 1) }}
                                             </span>
-                                            <span class="user-name">{{ $user->name ?? '-' }}</span>
+
+                                            <span class="user-name">
+                                                {{ $user->user->name ?? '-' }}
+                                            </span>
                                         </div>
                                     </td>
 
-                                    <td>{{ $user->mobile ?? '-' }}</td>
-
-                                    <td>{{ $user->email ?? '—' }}</td>
-
-                                    <td>{{ $details['postal_code'] ?? '-' }}</td>
-
-                                    <td style="min-width: 250px; max-width: 350px; white-space: normal;">
-                                        {{ $details['address'] ?? '-' }}
+                                    <td>
+                                        <div class="table-text">
+                                            {{ $details['phone'] ?? '-' }}
+                                        </div>
                                     </td>
 
-                                    <td>{{ $details['latitude'] ?? '-' }}</td>
+                                    <td>
+                                        <div class="table-text">
+                                            {{ $details['mobile'] ?? $user->mobile ?? '-' }}
+                                        </div>
+                                    </td>
 
-                                    <td>{{ $details['longitude'] ?? '-' }}</td>
+                                    <td>
+                                        <div class="table-text">
+                                            {{ $details['email'] ?? $user->email ?? '-' }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="table-text">
+                                            {{ $details['postal_code'] ?? '-' }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="table-text">
+                                            {{ $details['date'] ?? '-' }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="table-text">
+                                            {{ $details['date_jalali'] ?? '-' }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="description-text">
+                                            {{ $details['description'] ?? '-' }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="address-text">
+                                            {{ $details['address'] ?? '-' }}
+                                        </div>
+                                    </td>
+
+                                    <td>
+                                        <div class="address-text">
+                                            {{ $details['address_details'] ?? '-' }}
+                                        </div>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
                 </div>
             @endif
+
         </div>
     </div>
 @endsection

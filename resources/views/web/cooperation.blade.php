@@ -298,7 +298,7 @@
 
                         <input type="tel" class="form-control" id="op_mobile" name="mobile"
                             placeholder="09xxxxxxxxx" maxlength="11" inputmode="numeric"
-                            value="{{ old('cooperation_type') === 'operator' ? old('mobile', $authUser?->mobile ?? '09') : ($authUser?->mobile ?? '09') }}">
+                            value="{{ old('cooperation_type') === 'operator' ? old('mobile', $authUser?->mobile ?? '09') : $authUser?->mobile ?? '09' }}">
 
                         @error('mobile')
                             <small class="text-danger">{{ $message }}</small>
@@ -477,7 +477,7 @@
 
                         <input type="tel" class="form-control" id="org_mobile" name="mobile"
                             placeholder="09xxxxxxxxx" maxlength="11" inputmode="numeric"
-                            value="{{ old('cooperation_type') === 'organ' ? old('mobile', $authUser?->mobile ?? '09') : ($authUser?->mobile ?? '09') }}">
+                            value="{{ old('cooperation_type') === 'organ' ? old('mobile', $authUser?->mobile ?? '09') : $authUser?->mobile ?? '09' }}">
                     </div>
 
                     <div class="mb-3">
@@ -834,273 +834,279 @@
         });
     </script>
 
-{{-- اعتبارسنجی کامل سمت کاربر مطابق Controller --}}
-<script>
-    $(document).ready(function() {
+    {{-- اعتبارسنجی کامل سمت کاربر مطابق Controller --}}
+    <script>
+        $(document).ready(function() {
 
-        // ─────────────────────────────────────────────
-        // ابزارهای کمکی
-        // ─────────────────────────────────────────────
-        const $form = $('#cooperationForm');
-        const $submitBtn = $('#submitBtn');
+            // ─────────────────────────────────────────────
+            // ابزارهای کمکی
+            // ─────────────────────────────────────────────
+            const $form = $('#cooperationForm');
+            const $submitBtn = $('#submitBtn');
 
-        function alertError(title, text) {
-            Swal.fire({
-                icon: 'error',
-                title: title,
-                text: text,
-                confirmButtonText: 'باشه',
-                confirmButtonColor: '#C79493',
-                width: 420
+            function alertError(title, text) {
+                Swal.fire({
+                    icon: 'error',
+                    title: title,
+                    text: text,
+                    confirmButtonText: 'باشه',
+                    confirmButtonColor: '#C79493',
+                    width: 420
+                });
+            }
+
+            function alertSuccessThen(title, text, callback) {
+                Swal.fire({
+                    icon: 'success',
+                    title: title,
+                    text: text,
+                    confirmButtonText: 'ادامه',
+                    confirmButtonColor: '#C79493',
+                    width: 420
+                }).then(callback);
+            }
+
+            function isDigits(str, len) {
+                if (!str) return false;
+
+                str = String(str).trim()
+                    .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+                    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+
+                return /^\d+$/.test(str) && str.length === len;
+            }
+
+            function isMobile(str) {
+                if (!str) return false;
+                str = String(str).trim();
+                return /^09\d{9}$/.test(str);
+            }
+
+            function markInvalid($field) {
+                $field.addClass('is-invalid');
+                $field.one('input change', function() {
+                    $(this).removeClass('is-invalid');
+                });
+                $field.focus();
+            }
+
+            function clearInvalid() {
+                $form.find('.is-invalid').removeClass('is-invalid');
+            }
+
+            // ─────────────────────────────────────────────
+            // اعتبارسنجی فرم آرایشگر
+            // ─────────────────────────────────────────────
+            function validateOperator() {
+                const withoutOrgan = $('#without_organ').is(':checked');
+
+                // organ_code
+                if (!withoutOrgan) {
+                    const code = $.trim($('#organ_code').val());
+                    if (!code) {
+                        alertError('شناسه آرایشگاه',
+                            'لطفاً شناسه آرایشگاه را وارد کنید یا «بدون آرایشگاه» را انتخاب کنید.');
+                        markInvalid($('#organ_code'));
+                        return false;
+                    }
+                    // اگر lookup قبلاً نتیجه «پیدا نشد» داده بود
+                    const $lookup = $('#organLookupResult');
+                    if ($lookup.find('.text-danger').length) {
+                        alertError('شناسه آرایشگاه',
+                        'آرایشگاهی با این شناسه پیدا نشد. لطفاً شناسه صحیح وارد کنید.');
+                        markInvalid($('#organ_code'));
+                        return false;
+                    }
+                }
+
+                // skills
+                const skills = $('input[name="service_ids[]"]:checked').length;
+                if (skills === 0) {
+                    alertError('مهارت‌ها', 'حداقل یک مهارت/خدمت باید انتخاب شود.');
+                    return false;
+                }
+
+                // phone
+                if (!isDigits($('#op_phone').val(), 11)) {
+                    alertError('شماره تلفن', 'شماره تلفن باید ۱۱ رقم باشد.');
+                    markInvalid($('#op_phone'));
+                    return false;
+                }
+
+                // mobile
+                if (!isMobile($('#op_mobile').val())) {
+                    alertError('شماره موبایل', 'شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.');
+                    markInvalid($('#op_mobile'));
+                    return false;
+                }
+
+                // email (اختیاری، ولی اگر پر شد باید معتبر باشد)
+                const email = $.trim($('#op_email').val());
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    alertError('ایمیل', 'ایمیل وارد شده معتبر نیست.');
+                    markInvalid($('#op_email'));
+                    return false;
+                }
+
+                // postalCode
+                if (!isDigits($('#op_postalCode').val(), 10)) {
+                    alertError('کد پستی', 'کد پستی باید ۱۰ رقم باشد.');
+                    markInvalid($('#op_postalCode'));
+                    return false;
+                }
+
+                // date
+                if (!$.trim($('#op_date').val())) {
+                    alertError('تاریخ شروع', 'تاریخ شروع همکاری را انتخاب کنید.');
+                    markInvalid($('#op_date'));
+                    return false;
+                }
+
+                // address
+                if (!$.trim($('#op_address').val())) {
+                    alertError('آدرس', 'آدرس را از نقشه انتخاب کنید.');
+                    markInvalid($('#op_address'));
+                    return false;
+                }
+
+                return true;
+            }
+
+            // ─────────────────────────────────────────────
+            // اعتبارسنجی فرم آرایشگاه
+            // ─────────────────────────────────────────────
+            function validateOrgan() {
+                // name
+                if (!$.trim($('#organ_name').val())) {
+                    alertError('نام سالن', 'نام سالن آرایش را وارد کنید.');
+                    markInvalid($('#organ_name'));
+                    return false;
+                }
+
+                // contract
+                if (!$('#organ_contract').val()) {
+                    alertError('قرارداد', 'لطفاً یک قرارداد انتخاب کنید.');
+                    markInvalid($('#organ_contract'));
+                    return false;
+                }
+
+                // phone
+                if (!isDigits($('#org_phone').val(), 11)) {
+                    alertError('شماره تلفن', 'شماره تلفن باید ۱۱ رقم باشد.');
+                    markInvalid($('#org_phone'));
+                    return false;
+                }
+
+                // mobile
+                if (!isMobile($('#org_mobile').val())) {
+                    alertError('شماره موبایل', 'شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.');
+                    markInvalid($('#org_mobile'));
+                    return false;
+                }
+
+                // email (اختیاری)
+                const email = $.trim($('#org_email').val());
+                if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    alertError('ایمیل', 'ایمیل وارد شده معتبر نیست.');
+                    markInvalid($('#org_email'));
+                    return false;
+                }
+
+                // postalCode
+                if (!isDigits($('#org_postalCode').val(), 10)) {
+                    alertError('کد پستی', 'کد پستی باید ۱۰ رقم باشد.');
+                    markInvalid($('#org_postalCode'));
+                    return false;
+                }
+
+                // date
+                if (!$.trim($('#org_date').val())) {
+                    alertError('تاریخ شروع', 'تاریخ شروع را انتخاب کنید.');
+                    markInvalid($('#org_date'));
+                    return false;
+                }
+
+                // address
+                if (!$.trim($('#org_address').val())) {
+                    alertError('آدرس', 'آدرس را از نقشه انتخاب کنید.');
+                    markInvalid($('#org_address'));
+                    return false;
+                }
+
+                return true;
+            }
+
+            // ─────────────────────────────────────────────
+            // اعتبارسنجی فرم کارآموز
+            // ─────────────────────────────────────────────
+            function validateTrainee() {
+                const skills = $('input[name="service_ids[]"]:checked').length;
+                if (skills === 0) {
+                    alertError('مهارت‌ها', 'حداقل یک مهارت/علاقه‌مندی انتخاب کنید.');
+                    return false;
+                }
+
+                if (!$.trim($('#trainee_address').val())) {
+                    alertError('محدوده همکاری', 'محدوده موردنظر را از نقشه انتخاب کنید.');
+                    markInvalid($('#trainee_address'));
+                    return false;
+                }
+
+                return true;
+            }
+
+            // ─────────────────────────────────────────────
+            // هندلر اصلی submit
+            // ─────────────────────────────────────────────
+            $form.on('submit', function(e) {
+                clearInvalid();
+
+                const type = $('input[name="cooperation_type"]:checked').val();
+
+                if (!type) {
+                    e.preventDefault();
+                    alertError('نوع همکاری', 'لطفاً نوع همکاری را انتخاب کنید.');
+                    return false;
+                }
+
+                // agree_terms
+                if (!$('#agreeTerms').is(':checked')) {
+                    e.preventDefault();
+                    alertError('قوانین', 'برای ارسال درخواست باید قوانین و مقررات را بپذیرید.');
+                    $('#agreeTerms').focus();
+                    return false;
+                }
+
+                let valid = true;
+
+                if (type === 'operator') valid = validateOperator();
+                else if (type === 'organ') valid = validateOrgan();
+                else if (type === 'trainee') valid = validateTrainee();
+                else {
+                    e.preventDefault();
+                    alertError('نوع همکاری', 'این نوع همکاری هنوز فعال نشده است.');
+                    return false;
+                }
+
+                if (!valid) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // اگر همه چیز درست بود → دکمه غیرفعال و ارسال
+                $submitBtn
+                    .prop('disabled', true)
+                    .html('<span class="spinner-border spinner-border-sm me-1"></span> در حال ارسال...');
             });
-        }
 
-        function alertSuccessThen(title, text, callback) {
-            Swal.fire({
-                icon: 'success',
-                title: title,
-                text: text,
-                confirmButtonText: 'ادامه',
-                confirmButtonColor: '#C79493',
-                width: 420
-            }).then(callback);
-        }
-
-        function isDigits(str, len) {
-            if (!str) return false;
-            str = String(str).trim();
-            return /^\d+$/.test(str) && str.length === len;
-        }
-
-        function isMobile(str) {
-            if (!str) return false;
-            str = String(str).trim();
-            return /^09\d{9}$/.test(str);
-        }
-
-        function markInvalid($field) {
-            $field.addClass('is-invalid');
-            $field.one('input change', function() {
+            // ─────────────────────────────────────────────
+            // پاک کردن is-invalid هنگام تایپ
+            // ─────────────────────────────────────────────
+            $form.on('input change', 'input, select, textarea', function() {
                 $(this).removeClass('is-invalid');
             });
-            $field.focus();
-        }
-
-        function clearInvalid() {
-            $form.find('.is-invalid').removeClass('is-invalid');
-        }
-
-        // ─────────────────────────────────────────────
-        // اعتبارسنجی فرم آرایشگر
-        // ─────────────────────────────────────────────
-        function validateOperator() {
-            const withoutOrgan = $('#without_organ').is(':checked');
-
-            // organ_code
-            if (!withoutOrgan) {
-                const code = $.trim($('#organ_code').val());
-                if (!code) {
-                    alertError('شناسه آرایشگاه', 'لطفاً شناسه آرایشگاه را وارد کنید یا «بدون آرایشگاه» را انتخاب کنید.');
-                    markInvalid($('#organ_code'));
-                    return false;
-                }
-                // اگر lookup قبلاً نتیجه «پیدا نشد» داده بود
-                const $lookup = $('#organLookupResult');
-                if ($lookup.find('.text-danger').length) {
-                    alertError('شناسه آرایشگاه', 'آرایشگاهی با این شناسه پیدا نشد. لطفاً شناسه صحیح وارد کنید.');
-                    markInvalid($('#organ_code'));
-                    return false;
-                }
-            }
-
-            // skills
-            const skills = $('input[name="service_ids[]"]:checked').length;
-            if (skills === 0) {
-                alertError('مهارت‌ها', 'حداقل یک مهارت/خدمت باید انتخاب شود.');
-                return false;
-            }
-
-            // phone
-            if (!isDigits($('#op_phone').val(), 11)) {
-                alertError('شماره تلفن', 'شماره تلفن باید ۱۱ رقم باشد.');
-                markInvalid($('#op_phone'));
-                return false;
-            }
-
-            // mobile
-            if (!isMobile($('#op_mobile').val())) {
-                alertError('شماره موبایل', 'شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.');
-                markInvalid($('#op_mobile'));
-                return false;
-            }
-
-            // email (اختیاری، ولی اگر پر شد باید معتبر باشد)
-            const email = $.trim($('#op_email').val());
-            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                alertError('ایمیل', 'ایمیل وارد شده معتبر نیست.');
-                markInvalid($('#op_email'));
-                return false;
-            }
-
-            // postalCode
-            if (!isDigits($('#op_postalCode').val(), 10)) {
-                alertError('کد پستی', 'کد پستی باید ۱۰ رقم باشد.');
-                markInvalid($('#op_postalCode'));
-                return false;
-            }
-
-            // date
-            if (!$.trim($('#op_date').val())) {
-                alertError('تاریخ شروع', 'تاریخ شروع همکاری را انتخاب کنید.');
-                markInvalid($('#op_date'));
-                return false;
-            }
-
-            // address
-            if (!$.trim($('#op_address').val())) {
-                alertError('آدرس', 'آدرس را از نقشه انتخاب کنید.');
-                markInvalid($('#op_address'));
-                return false;
-            }
-
-            return true;
-        }
-
-        // ─────────────────────────────────────────────
-        // اعتبارسنجی فرم آرایشگاه
-        // ─────────────────────────────────────────────
-        function validateOrgan() {
-            // name
-            if (!$.trim($('#organ_name').val())) {
-                alertError('نام سالن', 'نام سالن آرایش را وارد کنید.');
-                markInvalid($('#organ_name'));
-                return false;
-            }
-
-            // contract
-            if (!$('#organ_contract').val()) {
-                alertError('قرارداد', 'لطفاً یک قرارداد انتخاب کنید.');
-                markInvalid($('#organ_contract'));
-                return false;
-            }
-
-            // phone
-            if (!isDigits($('#org_phone').val(), 11)) {
-                alertError('شماره تلفن', 'شماره تلفن باید ۱۱ رقم باشد.');
-                markInvalid($('#org_phone'));
-                return false;
-            }
-
-            // mobile
-            if (!isMobile($('#org_mobile').val())) {
-                alertError('شماره موبایل', 'شماره موبایل باید با ۰۹ شروع شود و ۱۱ رقم باشد.');
-                markInvalid($('#org_mobile'));
-                return false;
-            }
-
-            // email (اختیاری)
-            const email = $.trim($('#org_email').val());
-            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-                alertError('ایمیل', 'ایمیل وارد شده معتبر نیست.');
-                markInvalid($('#org_email'));
-                return false;
-            }
-
-            // postalCode
-            if (!isDigits($('#org_postalCode').val(), 10)) {
-                alertError('کد پستی', 'کد پستی باید ۱۰ رقم باشد.');
-                markInvalid($('#org_postalCode'));
-                return false;
-            }
-
-            // date
-            if (!$.trim($('#org_date').val())) {
-                alertError('تاریخ شروع', 'تاریخ شروع را انتخاب کنید.');
-                markInvalid($('#org_date'));
-                return false;
-            }
-
-            // address
-            if (!$.trim($('#org_address').val())) {
-                alertError('آدرس', 'آدرس را از نقشه انتخاب کنید.');
-                markInvalid($('#org_address'));
-                return false;
-            }
-
-            return true;
-        }
-
-        // ─────────────────────────────────────────────
-        // اعتبارسنجی فرم کارآموز
-        // ─────────────────────────────────────────────
-        function validateTrainee() {
-            const skills = $('input[name="service_ids[]"]:checked').length;
-            if (skills === 0) {
-                alertError('مهارت‌ها', 'حداقل یک مهارت/علاقه‌مندی انتخاب کنید.');
-                return false;
-            }
-
-            if (!$.trim($('#trainee_address').val())) {
-                alertError('محدوده همکاری', 'محدوده موردنظر را از نقشه انتخاب کنید.');
-                markInvalid($('#trainee_address'));
-                return false;
-            }
-
-            return true;
-        }
-
-        // ─────────────────────────────────────────────
-        // هندلر اصلی submit
-        // ─────────────────────────────────────────────
-        $form.on('submit', function(e) {
-            clearInvalid();
-
-            const type = $('input[name="cooperation_type"]:checked').val();
-
-            if (!type) {
-                e.preventDefault();
-                alertError('نوع همکاری', 'لطفاً نوع همکاری را انتخاب کنید.');
-                return false;
-            }
-
-            // agree_terms
-            if (!$('#agreeTerms').is(':checked')) {
-                e.preventDefault();
-                alertError('قوانین', 'برای ارسال درخواست باید قوانین و مقررات را بپذیرید.');
-                $('#agreeTerms').focus();
-                return false;
-            }
-
-            let valid = true;
-
-            if (type === 'operator') valid = validateOperator();
-            else if (type === 'organ') valid = validateOrgan();
-            else if (type === 'trainee') valid = validateTrainee();
-            else {
-                e.preventDefault();
-                alertError('نوع همکاری', 'این نوع همکاری هنوز فعال نشده است.');
-                return false;
-            }
-
-            if (!valid) {
-                e.preventDefault();
-                return false;
-            }
-
-            // اگر همه چیز درست بود → دکمه غیرفعال و ارسال
-            $submitBtn
-                .prop('disabled', true)
-                .html('<span class="spinner-border spinner-border-sm me-1"></span> در حال ارسال...');
         });
-
-        // ─────────────────────────────────────────────
-        // پاک کردن is-invalid هنگام تایپ
-        // ─────────────────────────────────────────────
-        $form.on('input change', 'input, select, textarea', function() {
-            $(this).removeClass('is-invalid');
-        });
-    });
-</script>
+    </script>
 
     {{-- انتخاب قرارداد --}}
     <script>
