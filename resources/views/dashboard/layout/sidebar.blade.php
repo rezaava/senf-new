@@ -899,11 +899,27 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
 
-                    <form action="{{ route('dashboard.organ.update', $managerOrgan->id) }}" method="POST">
+                    <form action="{{ route('dashboard.organ.update', $managerOrgan->id) }}" method="POST" enctype="multipart/form-data">
                         @csrf
 
                         <div class="modal-body text-start" style="max-height:65vh;overflow-y:auto">
                             <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">تصویر سالن</label>
+
+                                    @if ($managerOrgan->image)
+                                        <div class="mb-2">
+                                            <img src="{{ asset($managerOrgan->image) }}" id="organImagePreview"
+                                                style="width:140px;height:110px;object-fit:cover;border-radius:12px;border:1px solid #ddd">
+                                        </div>
+                                    @else
+                                        <img id="organImagePreview"
+                                            style="display:none;width:140px;height:110px;object-fit:cover;border-radius:12px;border:1px solid #ddd">
+                                    @endif
+
+                                    <input type="file" name="image" class="form-control" accept="image/*"
+                                        onchange="previewOrganImage(this)">
+                                </div>
                                 <div class="col-md-6">
                                     <label class="form-label">نام سالن *</label>
                                     <input type="text" name="name" class="form-control"

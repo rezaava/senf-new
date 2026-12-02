@@ -689,8 +689,7 @@ $("#confirmReserve").click(function () {
 
             Swal.fire({
                 icon: 'success',
-                title: 'رزرو با موفقیت انجام شد',
-                html: 'کد پیگیری شما: <strong dir="ltr">' + response.tracking_code + '</strong><br>این کد را برای پیگیری نوبت نزد خود نگه دارید.',
+                title: 'رزرو موقت با موفقیت انجام شد',
                 confirmButtonText: 'پرداخت می کنم',
                 showCancelButton: true,
                 cancelButtonText: 'مشاهده نوبت‌های رزرو شده'

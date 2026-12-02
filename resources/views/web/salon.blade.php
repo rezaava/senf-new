@@ -554,14 +554,6 @@
             <a href="{{ route('salon.services', ['salon' => $salon]) }}" class="salon-cta-btn">
                 <span>
                     <strong>مشاهده خدمات و رزرو نوبت</strong>
-                    @if ($stats && $stats->services_count > 0)
-                        <small>
-                            {{ $stats->services_count }} خدمت
-                            @if ($stats->min_price)
-                                • از {{ number_format($stats->min_price) }} تومان
-                            @endif
-                        </small>
-                    @endif
                 </span>
                 <i class="bi bi-arrow-left"></i>
             </a>

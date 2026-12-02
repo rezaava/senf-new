@@ -38,9 +38,43 @@ class OrganController extends Controller
             'linkedin' => 'nullable|string|max:255',
             'eitaa' => 'nullable|string|max:255',
             'rubika' => 'nullable|string|max:255',
+            'image' => 'nullable|image',
         ]);
 
-        $organ->update($validated);
+        unset($validated['image']);
+
+        $oldImage = $organ->image;
+
+        if ($request->hasFile('image')) {
+            $directory = ('uploads/organs');
+
+            if (!file_exists($directory)) {
+                mkdir($directory, 0755, true);
+            }
+
+            $file = $request->file('image');
+            $filename = uniqid('organ_') . '.' . $file->getClientOriginalExtension();
+
+            $file->move($directory, $filename);
+
+            $organ->image = 'uploads/organs/' . $filename;
+        }
+
+        $organ->fill($validated);
+        $organ->save();
+
+        // حذف تصویر قبلی بعد از ذخیره تصویر جدید
+        if (
+            $request->hasFile('image') &&
+            $oldImage &&
+            str_starts_with($oldImage, 'uploads/organs/')
+        ) {
+            $oldImagePath = ($oldImage);
+
+            if (file_exists($oldImagePath)) {
+                unlink($oldImagePath);
+            }
+        }
 
         return back()->with('success', 'اطلاعات سالن با موفقیت ویرایش شد.');
     }

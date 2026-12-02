@@ -916,7 +916,7 @@
             function confirmDelete(ev) {
                 Swal.fire({
                     icon: 'warning',
-                    title: 'حذف نوبت',
+                    title: 'کنسل کردن نوبت',
                     text: 'نوبت «' + ev.title + '» حذف شود؟' + (ev.status === 'paid' ?
                         ' این نوبت پرداخت شده و بازگشت وجه به‌صورت خودکار انجام نمی‌شود.' : ''),
                     showCancelButton: true,
@@ -994,7 +994,7 @@
                     confirmButtonText: 'ویرایش',
                     confirmButtonColor: '#C79493',
                     showDenyButton: true,
-                    denyButtonText: 'حذف نوبت',
+                    denyButtonText: 'کنسل کردن نوبت',
                     denyButtonColor: '#dc3545',
                     showCancelButton: true,
                     cancelButtonText: 'بستن',
