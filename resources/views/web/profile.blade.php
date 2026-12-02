@@ -14,7 +14,8 @@
                 <i class="bi bi-pencil"></i>
             </button>
 
-            <img src="{{ asset('files/no-image.png') }}" class="profile-avatar" alt="پروفایل کاربر">
+            <img src="{{ Auth::user()->image ? asset(Auth::user()->image) : asset('files/no-image.png') }}"
+                class="profile-avatar" alt="پروفایل کاربر">
 
             <div class="profile-name">{{ Auth::user()->name }}</div>
             <div class="profile-phone">{{ Auth::user()->mobile }}</div>
@@ -176,13 +177,30 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <form id="editProfileForm" action="{{ route('profile.update') }}" method="POST">
+                    <form id="editProfileForm" action="{{ route('profile.update') }}" method="POST"
+                        enctype="multipart/form-data">
                         @csrf
                         <div class="mb-3">
                             <label for="fullName" class="form-label">نام و نام خانوادگی</label>
                             <input type="text" class="form-control" name="name" id="fullName"
                                 value="{{ Auth::user()->name }}">
                             @error('name')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">تصویر پروفایل</label>
+
+                            <div class="mb-2">
+                                <img id="profileImagePreview"
+                                    src="{{ Auth::user()->image ? asset(Auth::user()->image) : asset('files/no-image.png') }}"
+                                    alt="تصویر پروفایل"
+                                    style="width:100px;height:100px;object-fit:cover;border-radius:50%;border:2px solid #ddd">
+                            </div>
+
+                            <input type="file" name="image" id="profileImageInput" class="form-control">
+
+                            @error('image')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
                         </div>
@@ -795,6 +813,19 @@
                 .text();
             $('#address').val(address);
             $('#profileMapModal').modal('hide');
+        });
+        $('#profileImageInput').on('change', function() {
+            const file = this.files[0];
+
+            if (file) {
+                const reader = new FileReader();
+
+                reader.onload = function(e) {
+                    $('#profileImagePreview').attr('src', e.target.result);
+                };
+
+                reader.readAsDataURL(file);
+            }
         });
     </script>
 @endsection

@@ -133,7 +133,7 @@ Route::middleware('auth')->group(function () {
 
     // user profile
     Route::get('/profile', [WebUserController::class, 'profile'])->name('profile');
-    Route::post('/profile/update', [WebUserController::class, 'uwpdate'])->name('profile.update');
+    Route::post('/profile/update', [WebUserController::class, 'update'])->name('profile.update');
     // تغییر سالن فعال از داخل پروفایل (برای کاربرانی که در چند سالن عضو هستند)
     Route::post('/profile/switch-salon', [WebUserController::class, 'switchSalon'])->name('profile.switch-salon');
 

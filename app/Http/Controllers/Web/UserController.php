@@ -25,7 +25,7 @@ class UserController extends Controller
 
         $faqs = FAQ::latest()->get();
 
-        return view('web.profile', compact('cities','salons','currentSalon','canSwitchSalon','faqs'));
+        return view('web.profile', compact('cities', 'salons', 'currentSalon', 'canSwitchSalon', 'faqs'));
     }
 
     /**
@@ -53,7 +53,7 @@ class UserController extends Controller
         return response()->json([
             'success' => true,
             'salon' => ['id' => $organ->id, 'name' => $organ->name],
-            'message' => 'سالن فعال شما به «'.$organ->name.'» تغییر کرد',
+            'message' => 'سالن فعال شما به «' . $organ->name . '» تغییر کرد',
         ]);
     }
 
@@ -69,8 +69,8 @@ class UserController extends Controller
         if ($request->filled('birthDate')) {
             $request->merge([
                 'birthDate' => str_replace(
-                    ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'],
-                    ['0','1','2','3','4','5','6','7','8','9'],
+                    ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'],
+                    ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
                     $request->birthDate
                 ),
             ]);
@@ -79,7 +79,6 @@ class UserController extends Controller
 
     public function update(Request $request)
     {
-        // اول اعداد فارسی رو تبدیل کن
         $this->prepareForValidation($request);
 
         $rules = [
@@ -88,6 +87,7 @@ class UserController extends Controller
             'birthDate' => ['nullable', 'regex:/^\d{4}\/\d{1,2}\/\d{1,2}$/'],
             'address' => 'nullable|string|max:500',
             'address_details' => 'nullable|string|max:200',
+            'image' => 'nullable|image',
         ];
 
         $messages = [
@@ -97,6 +97,9 @@ class UserController extends Controller
             'birthDate.regex' => 'فرمت تاریخ تولد صحیح نیست. (مثال: 1404/01/11)',
             'address.max' => 'آدرس نباید بیشتر از ۵۰۰ کاراکتر باشد.',
             'address_details.max' => 'ادامه‌ی آدرس نباید بیشتر از ۲۰۰ کاراکتر باشد.',
+            'image.image' => 'فایل انتخاب‌شده باید تصویر باشد.',
+            'image.mimes' => 'فرمت تصویر باید JPG، PNG یا WEBP باشد.',
+            'image.max' => 'حجم تصویر نباید بیشتر از ۵ مگابایت باشد.',
         ];
 
         if (!auth()->user()->hasRole('user')) {
@@ -106,12 +109,11 @@ class UserController extends Controller
 
         $request->validate($rules, $messages);
 
-        $user = User::find(auth()->id());
+        $user = User::findOrFail(auth()->id());
 
         $user->name = $request->name;
         $user->mobile = $request->mobile;
 
-        // فقط نقش‌های غیر user اجازه تغییر کد ملی دارند
         if (!$user->hasRole('user')) {
             $user->meliCode = $request->meliCode;
         }
@@ -119,7 +121,6 @@ class UserController extends Controller
         $user->address = $request->address;
         $user->address_details = $request->address_details;
 
-        // تبدیل تاریخ شمسی به میلادی
         if ($request->filled('birthDate')) {
             try {
                 $user->birthDate = Jalalian::fromFormat('Y/m/d', $request->birthDate)
@@ -134,8 +135,35 @@ class UserController extends Controller
             $user->birthDate = null;
         }
 
+        // آپلود تصویر پروفایل
+        if ($request->hasFile('image')) {
+            $directory = ('uploads/users');
+
+            if (!file_exists($directory)) {
+                mkdir($directory, 0755, true);
+            }
+
+            $oldImage = $user->image;
+
+            $file = $request->file('image');
+            $filename = uniqid('user_') . '.' . $file->extension();
+
+            $file->move($directory, $filename);
+
+            $user->image = 'uploads/users/' . $filename;
+
+            // حذف تصویر قبلی
+            if ($oldImage && str_starts_with($oldImage, 'uploads/users/')) {
+                $oldImagePath = ($oldImage);
+
+                if (file_exists($oldImagePath)) {
+                    unlink($oldImagePath);
+                }
+            }
+        }
+
         $user->save();
 
-        return redirect()->route('home')->with('success', 'پروفایل با موفقیت تکمیل شد.');
+        return redirect()->route('home')->with('success', 'پروفایل با موفقیت ویرایش شد.');
     }
 }
