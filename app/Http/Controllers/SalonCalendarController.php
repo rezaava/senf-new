@@ -315,6 +315,13 @@ class SalonCalendarController extends Controller
     {
         $organ = $this->currentOrgan();
 
+        if ((int) $reservation->organ_id !== (int) $organ->id) {
+            return response()->json([
+                'success' => false,
+                'message' => 'شما اجازه ویرایش این نوبت را ندارید',
+            ], 403);
+        }
+
         if (!in_array($reservation->status, ['pending', 'paid'])) {
             return response()->json([
                 'success' => false,
@@ -332,6 +339,7 @@ class SalonCalendarController extends Controller
         if ($isOperator) {
             $rules['oprator_price'] = 'required|numeric|min:0';
         } else {
+            $rules['stylist_id'] = 'required|integer|exists:users,id';
             $rules['organ_service_id'] = 'required|exists:organ_services,id';
             $rules['total_price'] = 'required|numeric|min:0';
         }
@@ -341,26 +349,44 @@ class SalonCalendarController extends Controller
         $start = Carbon::parse($request->start_at);
         $end = Carbon::parse($request->end_at);
 
+        // آرایشگر فعلی؛ فقط مدیر سالن می‌تواند آن را تغییر دهد
+        $targetOperatorId = $isOperator
+            ? $reservation->operator_id
+            : (int) $request->stylist_id;
+
+        if (!$isOperator) {
+            $targetOperator = User::where('id', $targetOperatorId)
+                ->where('organ_id', $organ->id)
+                ->first();
+
+            if (!$targetOperator || !$targetOperator->hasRole('operator')) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'آرایشگر انتخاب‌شده متعلق به این سالن نیست',
+                ], 422);
+            }
+        }
+
+        // بررسی تداخل زمانی برای آرایشگر انتخاب‌شده
         if ($this->hasConflict(
-            (int) $reservation->operator_id,
+            $targetOperatorId,
             $start,
             $end,
             $reservation->id
         )) {
             return response()->json([
                 'success' => false,
-                'message' => 'این بازه برای آرایشگر پر است یا در مرخصی قرار دارد',
+                'message' => 'این بازه برای آرایشگر انتخاب‌شده پر است یا در مرخصی قرار دارد',
             ], 422);
         }
 
         $reservation->start_at = $start;
         $reservation->end_at = $end;
 
-        if ($isOperator) {
-            // آرایشگر فقط قیمت خودش را تغییر می‌دهد
-            $reservation->oprator_price = $request->oprator_price;
-        } else {
-            // مدیر می‌تواند خدمت و قیمت اصلی را تغییر دهد
+        if (!$isOperator) {
+            // تغییر آرایشگر نوبت توسط مدیر سالن
+            $reservation->operator_id = $targetOperatorId;
+
             $organService = OrganService::where('id', $request->organ_service_id)
                 ->where('organ_id', $organ->id)
                 ->firstOrFail();
@@ -377,13 +403,14 @@ class SalonCalendarController extends Controller
             ) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'برای این نوبت فقط زمان و مبلغ قابل تغییر است',
+                    'message' => 'برای این نوبت فقط زمان، آرایشگر و مبلغ قابل تغییر است',
                 ], 422);
             }
 
             $price = $organService->off_price ?? $organService->price;
 
             $reservation->total_price = $request->total_price;
+            $reservation->oprator_price = $request->oprator_price;
 
             $line = $line ?: new ReservationService();
 
@@ -400,6 +427,9 @@ class SalonCalendarController extends Controller
             }
 
             $line->save();
+        } else {
+            // آرایشگر فقط مبلغ پیشنهادی خودش را تغییر می‌دهد
+            $reservation->oprator_price = $request->oprator_price;
         }
 
         $reservation->save();
@@ -409,7 +439,6 @@ class SalonCalendarController extends Controller
             'message' => 'تغییرات با موفقیت ذخیره شد',
         ]);
     }
-
     public function destroy(Reservation $reservation)
     {
         $organ = $this->currentOrgan();

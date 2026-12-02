@@ -293,6 +293,15 @@
                                         </div>
                                     </div>
                                     <div class="text-muted mt-2 small" id="dateHint"></div>
+                                    @if (!auth()->user()->hasRole('operator'))
+                                        <div class="mb-3">
+                                            <label for="stylistSelect" class="form-label">آرایشگر</label>
+                                            <select class="form-select" id="stylistSelect">
+                                                <option value="" selected disabled>انتخاب آرایشگر</option>
+                                            </select>
+                                        </div>
+                                    @endif
+
                                     <input type="hidden" id="stylistIdInput">
                                 </form>
                             </div>
@@ -660,6 +669,35 @@
                 $('#dateHint').text(`تاریخ: ${jalaliDate} - آرایشگر: ${stylistName}`);
             }
 
+            function populateStylistSelect(selectedId = '') {
+                if (isOperator) {
+                    $('#stylistIdInput').val(selectedId);
+                    return;
+                }
+
+                const $select = $('#stylistSelect');
+
+                $select.empty();
+                $select.append('<option value="" disabled>انتخاب آرایشگر</option>');
+
+                stylists.forEach(stylist => {
+                    $select.append(`
+            <option value="${stylist.id}">
+                ${esc(stylist.name)}
+            </option>
+        `);
+                });
+
+                $select.val(String(selectedId));
+                $('#stylistIdInput').val(selectedId);
+            }
+            $('#stylistSelect').on('change', function() {
+                const stylistId = $(this).val();
+
+                $('#stylistIdInput').val(stylistId);
+                setDateHint(stylistId);
+            });
+
             function unlockCustomerFields() {
                 if ($('#customerUserId').val()) $('#customerName,#customerMobile').val('');
                 $('#customerUserId').val('');
@@ -680,12 +718,22 @@
                 $('#operatorPrice').val('').prop('disabled', false);
                 $('#operatorPriceRow').hide();
                 $('#appointmentPriceRow label').text('مبلغ مورد تایید مدیر سالن (تومان)');
+                $('#stylistIdInput').val('');
+                if (!isOperator) {
+                    $('#stylistSelect').val('');
+                }
             }
 
             function openModalWithRange(stylistId, startH, endH) {
                 resetEventForm();
-                fillTimeSelects(Math.min(startH, endH), Math.max(startH, endH) + 1);
-                $('#stylistIdInput').val(stylistId);
+
+                populateStylistSelect(stylistId);
+
+                fillTimeSelects(
+                    Math.min(startH, endH),
+                    Math.max(startH, endH) + 1
+                );
+
                 setDateHint(stylistId);
                 modal.show();
             }
@@ -698,17 +746,18 @@
 
                 $('#eventModalTitle').text('ویرایش نوبت - ' + stylistName);
                 $('#saveEventBtn').text('ذخیره تغییرات');
+
                 $('#userIdRow').show();
 
                 $('#customerUserId').val(ev.userId ?? '');
                 $('#customerName').val(ev.title).prop('readonly', false);
                 $('#customerMobile').val(ev.mobile === '-' ? '' : ev.mobile).prop('readonly', false);
+
                 $('#serviceSelect').val(ev.organServiceId).prop('disabled', false);
 
                 const managerPrice = Number(ev.totalPrice);
                 const operatorPrice = Number(ev.operatorPrice);
 
-                // اگر مبلغ مدیر سالن صفر یا null بود، مبلغ آرایشگر نمایش داده شود
                 const displayPrice = (ev.totalPrice == null || managerPrice === 0) ?
                     operatorPrice :
                     managerPrice;
@@ -725,7 +774,7 @@
 
                 $('#operatorPriceRow').show();
 
-                $('#stylistIdInput').val(ev.stylistId);
+                populateStylistSelect(ev.stylistId);
 
                 fillTimeSelects(
                     ev.start.getHours() + ev.start.getMinutes() / 60,
@@ -733,6 +782,7 @@
                 );
 
                 setDateHint(ev.stylistId);
+
                 modal.show();
             }
             $('#customerUserCode').on('input', function() {
@@ -829,7 +879,18 @@
                     name: name,
                     mobile: mobile
                 };
+
                 let url = '/dashboard/salon-calendar/store';
+
+                if (editingId) {
+                    url = '/dashboard/salon-calendar/update/' + editingId;
+
+                    payload.user_id = userId || null;
+                    payload.total_price = price;
+                    payload.oprator_price = operatorPrice;
+                } else {
+                    if (userId) payload.user_id = userId;
+                }
                 if (editingId) {
                     url = '/dashboard/salon-calendar/update/' + editingId;
                     payload.user_id = userId || null;
