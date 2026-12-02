@@ -135,7 +135,7 @@ class UserController extends Controller
             // چک کن کاربر عضو سالن مدیر فعلی باشه
             $organId = Auth::user()->organSelected->id;
             $isMember = $user->organs()->where('organ_id', $organId)->exists();
-    
+
             if (!$isMember) {
                 abort(403, 'شما به این کاربر دسترسی ندارید.');
             }
@@ -179,6 +179,7 @@ class UserController extends Controller
                 'regex:/^\d{4}\/\d{1,2}\/\d{1,2}$/',
             ],
             'password'  => 'nullable|string|min:8|max:255',
+            'image' => 'nullable|image',
         ], [
             'name.required'    => 'نام کاربر را وارد کنید.',
             'name.max'         => 'نام نباید بیشتر از ۲۵۵ کاراکتر باشد.',
@@ -227,7 +228,32 @@ class UserController extends Controller
         $user->meliCode  = $request->meliCode;
         $user->birthDate = $gregorianDate;
 
+        if ($request->hasFile('image')) {
+            $directory = public_path('uploads/users');
 
+            if (!file_exists($directory)) {
+                mkdir($directory, 0755, true);
+            }
+
+            $oldImage = $user->image;
+
+            $file = $request->file('image');
+            $filename = uniqid('user_') . '.' . $file->extension();
+
+            $file->move($directory, $filename);
+
+            $user->image = 'uploads/users/' . $filename;
+
+            // حذف تصویر قبلی
+            if ($oldImage && str_starts_with($oldImage, 'uploads/users/')) {
+                $oldImagePath = public_path($oldImage);
+
+                if (file_exists($oldImagePath)) {
+                    unlink($oldImagePath);
+                }
+            }
+        }
+        
         if ($request->filled('password')) {
             $user->password = $request->password;
         }
