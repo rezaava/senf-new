@@ -16,6 +16,72 @@ use Illuminate\Support\Facades\DB;
 
 class SalonCalendarController extends Controller
 {
+    public function transfer(Request $request)
+    {
+        abort_unless(auth()->user()->hasRole('manager'), 403);
+
+        $request->validate([
+            'date' => 'required|date_format:Y-m-d',
+            'source_operator_id' => 'required|integer',
+            'target_operator_id' => 'required|integer|different:source_operator_id',
+        ]);
+
+        $organ = $this->currentOrgan();
+
+        if (!$organ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'سالن انتخاب نشده است.',
+            ], 422);
+        }
+
+        $sourceOperator = User::where('id', $request->source_operator_id)
+            ->where('organ_id', $organ->id)
+            ->first();
+
+        $targetOperator = User::where('id', $request->target_operator_id)
+            ->where('organ_id', $organ->id)
+            ->first();
+
+        if (
+            !$sourceOperator ||
+            !$targetOperator ||
+            !$sourceOperator->hasRole('operator') ||
+            !$targetOperator->hasRole('operator')
+        ) {
+            return response()->json([
+                'success' => false,
+                'message' => 'آرایشگر انتخاب‌شده معتبر نیست.',
+            ], 422);
+        }
+
+        $transferredCount = DB::table('reservations')
+            ->where('organ_id', $organ->id)
+            ->where('operator_id', $sourceOperator->id)
+            ->whereDate('start_at', $request->date)
+            ->count();
+
+        if ($transferredCount === 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'برای این آرایشگر در تاریخ انتخاب‌شده نوبتی وجود ندارد.',
+            ], 422);
+        }
+
+        DB::table('reservations')
+            ->where('organ_id', $organ->id)
+            ->where('operator_id', $sourceOperator->id)
+            ->whereDate('start_at', $request->date)
+            ->update([
+                'operator_id' => $targetOperator->id,
+            ]);
+
+        return response()->json([
+            'success' => true,
+            'message' => $transferredCount . ' نوبت با موفقیت منتقل شد.',
+            'count' => $transferredCount,
+        ]);
+    }
     public function approveRequest($id)
     {
         $manager = User::findOrFail(Auth::id());

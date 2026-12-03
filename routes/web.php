@@ -396,7 +396,7 @@ Route::middleware(['auth', 'role:admin|manager|operator|user'])->group(function 
             ->middleware('throttle:40,1');
         Route::post('/salon-calendar/update/{reservation}', [SalonCalendarController::class, 'update']);
         Route::delete('/salon-calendar/{reservation}', [SalonCalendarController::class, 'destroy']);
-
+        Route::post('/salon-calendar/transfer', [SalonCalendarController::class, 'transfer']);
         Route::post('/salon-calendar/slot-request/{id}/approve', [SalonCalendarController::class, 'approveRequest'])->name('salon-calendar.request.approve');
         Route::delete('/salon-calendar/slot-request/{id}/reject', [SalonCalendarController::class, 'rejectRequest'])->name('salon-calendar.request.reject');
     });
