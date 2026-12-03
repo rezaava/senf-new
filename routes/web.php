@@ -440,3 +440,10 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
     Route::put('/dashboard/equipments/{id}', [SalonEquipmentController::class, 'update'])->whereNumber('id')->name('equipments.update');
     Route::delete('/dashboard/equipments/{id}', [SalonEquipmentController::class, 'destroy'])->whereNumber('id')->name('equipments.destroy');
 });
+
+use App\Http\Controllers\SiteSettingController;
+
+Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->group(function () {
+    Route::get('/site-setting', [SiteSettingController::class, 'index'])->name('site-setting.index');
+    Route::put('/site-setting/{section}', [SiteSettingController::class, 'update'])->name('site-setting.update');
+});

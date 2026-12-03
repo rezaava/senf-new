@@ -4,7 +4,6 @@
     <script src="{{ asset('asset/js/notification.js') }}"></script>
 
     <style>
-  
         .overlay {
             position: absolute;
             top: 0;
@@ -36,33 +35,33 @@
                 transform: scale(0.9);
                 opacity: 0.6;
             }
-        
+
             50% {
                 transform: scale(1);
                 opacity: 1;
             }
-        
+
             100% {
                 transform: scale(0.9);
                 opacity: 0.6;
             }
-            }
+        }
     </style>
 @endsection
 @section('content')
-<div class="overlay position-absolute" id="loader">
-    <img id="img" class="w-50" src="{{ asset('images/logo.png') }}" alt="logo">
-</div>
-<script>
-    // این اسکریپت بلافاصله بعد از رندر شدن div اجرا میشه، نه منتظر DOMContentLoaded
-    if (sessionStorage.getItem('loaderShown')) {
-        document.getElementById('loader').style.display = 'none';
-    } else {
-        sessionStorage.setItem('loaderShown', 'true');
-    }
-</script>
+    <div class="overlay position-absolute" id="loader">
+        <img id="img" class="w-50" src="{{ asset('images/logo.png') }}" alt="logo">
+    </div>
+    <script>
+        // این اسکریپت بلافاصله بعد از رندر شدن div اجرا میشه، نه منتظر DOMContentLoaded
+        if (sessionStorage.getItem('loaderShown')) {
+            document.getElementById('loader').style.display = 'none';
+        } else {
+            sessionStorage.setItem('loaderShown', 'true');
+        }
+    </script>
 
-    
+
     <div class="container">
         <div class="header-main mb-3">
             <div class="d-flex justify-content-between align-items-center">
@@ -80,8 +79,8 @@
                     </button>
                 </div>
                 <!-- <div class="header-icon">
-                                                                <i class="bi bi-person-fill fs-3 text-muted"></i>
-                                                            </div> -->
+                                                                    <i class="bi bi-person-fill fs-3 text-muted"></i>
+                                                                </div> -->
                 <div class="two mb-3">
                     <h1>brand name
                         <!-- <span>Example Tagline Text</span> -->
@@ -96,7 +95,7 @@
                     <div class="splide__track">
                         <ul class="splide__list">
                             @foreach ($sliders as $slider)
-                                <li class="splide__slide" >
+                                <li class="splide__slide">
                                     <a href="{{ $slider->link }}">
                                         <img src="{{ asset($slider->image) }}" class="w-100 rounded-4"
                                             alt="{{ $slider->title }}" style="width: 100%;height: 100%;object-fit: cover">
@@ -132,15 +131,15 @@
             </div>
         </div>
         <!-- end categories -->
- 
-  <!-- start search section -->
-<div class="search-banner mb-3 text-center">
-    <a href="{{ url('/search') }}">
-        <img src="{{ asset('img/search.png') }}" alt="جستجو" class="w-100 rounded-4">
-    </a>
-</div>
-<!-- end search section -->
- 
+
+        <!-- start search section -->
+        <div class="search-banner mb-3 text-center">
+            <a href="{{ url('/search') }}">
+                <img src="{{ asset('img/search.png') }}" alt="جستجو" class="w-100 rounded-4">
+            </a>
+        </div>
+        <!-- end search section -->
+
 
         <!-- some organs -->
         <div class="mb-3">
@@ -153,7 +152,8 @@
                     <ul class="splide__list">
                         @foreach ($top_operators as $operator)
                             <li class="splide__slide">
-                                <a href="{{ route('operator.show' ,['operator' => $operator->id]) }}" class="text-reset text-decoration-none">
+                                <a href="{{ route('operator.show', ['operator' => $operator->id]) }}"
+                                    class="text-reset text-decoration-none">
                                     <div class="card rounded-4 w-100">
                                         <img class="card-img-top rounded-4 rounded-bottom"
                                             src="{{ asset($operator->image ?? 'files/no-image.png') }}"
@@ -182,8 +182,8 @@
                                 <a href="{{ route('salon', ['salon' => $organ]) }}"
                                     class="text-reset text-decoration-none">
                                     <div class="card rounded-4 w-100">
-                                        <img class="card-img-top"
-                                            src="{{ asset($organ->image ?? 'files/no-image.png') }}" alt="Card image">
+                                        <img class="card-img-top" src="{{ asset($organ->image ?? 'files/no-image.png') }}"
+                                            alt="Card image">
                                         <div class="card-body">
                                             <div class="d-flex justify-content-between align-items-center mb-2">
                                                 <h6 class="m-0">{{ $organ->name }}</h6>
@@ -195,8 +195,8 @@
                                                     <i class="fa-regular fa-star fa-xs"></i>
                                                 </span>
                                             </div>
-                                            <p class="card-text fs-6 text-muted">{{ $organ->address }}</p>
-                                            <div class="d-flex justify-content-end gap-2">
+                                            {{ Str::words($organ->address, 7, '...') }} <div
+                                                class="d-flex justify-content-end gap-2">
                                                 @foreach ($organ->Categories as $cat)
                                                     <span class="tag">{{ $cat->name }}</span>
                                                 @endforeach
@@ -275,32 +275,31 @@
     </div>
 @endsection
 @section('scripts')
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            let loader = document.querySelector('#loader');
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        let loader = document.querySelector('#loader');
-
-        // اگه از قبل مخفی شده (display: none)، دیگه نیازی به انیمیشن نیست
-        if (loader.style.display === 'none') {
-            loader.remove();
-            document.body.style.overflow = "auto";
-            return;
-        }
-
-        document.body.style.overflow = "hidden";
-
-        window.addEventListener("load", function () {
-            setTimeout(() => {
-                loader.classList.add("hide");
+            // اگه از قبل مخفی شده (display: none)، دیگه نیازی به انیمیشن نیست
+            if (loader.style.display === 'none') {
+                loader.remove();
                 document.body.style.overflow = "auto";
+                return;
+            }
 
+            document.body.style.overflow = "hidden";
+
+            window.addEventListener("load", function() {
                 setTimeout(() => {
-                    loader.remove();
-                }, 800);
-            }, 1000);
+                    loader.classList.add("hide");
+                    document.body.style.overflow = "auto";
+
+                    setTimeout(() => {
+                        loader.remove();
+                    }, 800);
+                }, 1000);
+            });
         });
-    });
-</script>
+    </script>
 
     <script>
         // مدیریت تب‌ها

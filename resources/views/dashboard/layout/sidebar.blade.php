@@ -494,6 +494,12 @@
                         </ul>
                     </div>
                 </li>
+                <li class="nav-item">
+                    <a href="{{ route('site-setting.index') }}" class="nav-link">
+                        <i class="fa-solid fa-sliders ms-1"></i>
+                        <span class="menu-label">تنظیمات صفحه اصلی</span>
+                    </a>
+                </li>
 
                 <li class="nav-item">
                     <a class="nav-link d-flex align-items-center {{ request()->is('admin/sharing*') ||

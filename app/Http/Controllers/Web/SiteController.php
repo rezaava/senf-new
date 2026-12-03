@@ -8,24 +8,128 @@ use App\Models\City;
 use App\Models\Gallery;
 use App\Models\Organ;
 use App\Models\OrganService;
+use App\Models\SiteSetting;
 use App\Models\Slider;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 class SiteController extends Controller
 {
     public function home()
     {
-        $sliders = Slider::where('status', 1)->where('type', 1)->get();
+        $sliders = Slider::where('status', 1)
+            ->where('type', 1)
+            ->get();
+
         $categories = Category::whereNull('parent_id')->get();
-        $top_operators = User::take(5)->whereHasRole('operator')->get();
-        $top_organs = Organ::where('status', 1)->take(5)->get();
-        $cities = City::where('parent', null)->get();
 
-        return view('web.index', compact('sliders', 'categories', 'top_operators', 'top_organs', 'cities'));
+        $cities = City::whereNull('parent')->get();
+
+        /*
+    |--------------------------------------------------------------------------
+    | تنظیمات سالن ها
+    |--------------------------------------------------------------------------
+    */
+
+        $organSetting = SiteSetting::where('section', 'organs')->first();
+
+        $organType = $organSetting->selection_type ?? 'latest';
+        $organIds = $organSetting->selected_ids ?? [];
+
+        $organQuery = Organ::where('status', 1);
+
+        if ($organType === 'manual') {
+
+            if (count($organIds)) {
+                $ids = implode(',', array_map('intval', $organIds));
+
+                $organQuery->whereIn('id', $organIds)
+                    ->orderByRaw("FIELD(id, $ids)");
+            } else {
+                $organQuery->whereRaw('1 = 0');
+            }
+        } elseif ($organType === 'most_booked') {
+
+            $bookingCounts = DB::table('reservations')
+                ->selectRaw('organ_id, COUNT(*) as bookings_count')
+                ->whereIn('status', ['paid', 'done'])
+                ->groupBy('organ_id');
+
+            $organQuery
+                ->leftJoinSub($bookingCounts, 'booking_counts', function ($join) {
+                    $join->on('organs.id', '=', 'booking_counts.organ_id');
+                })
+                ->select('organs.*')
+                ->orderByDesc('booking_counts.bookings_count')
+                ->orderByDesc('organs.created_at');
+        } elseif ($organType === 'random') {
+
+            $organQuery->inRandomOrder();
+        } else {
+
+            $organQuery->latest();
+        }
+
+        $top_organs = $organQuery->take(5)->get();
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | تنظیمات آرایشگرها
+    |--------------------------------------------------------------------------
+    */
+
+        $operatorSetting = SiteSetting::where('section', 'operators')->first();
+
+        $operatorType = $operatorSetting->selection_type ?? 'latest';
+        $operatorIds = $operatorSetting->selected_ids ?? [];
+
+        $operatorQuery = User::whereHasRole('operator');
+
+        if ($operatorType === 'manual') {
+
+            if (count($operatorIds)) {
+                $ids = implode(',', array_map('intval', $operatorIds));
+
+                $operatorQuery->whereIn('users.id', $operatorIds)
+                    ->orderByRaw("FIELD(users.id, $ids)");
+            } else {
+                $operatorQuery->whereRaw('1 = 0');
+            }
+        } elseif ($operatorType === 'most_booked') {
+
+            $bookingCounts = DB::table('reservations')
+                ->selectRaw('operator_id, COUNT(*) as bookings_count')
+                ->whereIn('status', ['paid', 'done'])
+                ->groupBy('operator_id');
+
+            $operatorQuery
+                ->leftJoinSub($bookingCounts, 'booking_counts', function ($join) {
+                    $join->on('users.id', '=', 'booking_counts.operator_id');
+                })
+                ->select('users.*')
+                ->orderByDesc('booking_counts.bookings_count')
+                ->orderByDesc('users.created_at');
+        } elseif ($operatorType === 'random') {
+
+            $operatorQuery->inRandomOrder();
+        } else {
+
+            $operatorQuery->latest();
+        }
+
+        $top_operators = $operatorQuery->take(5)->get();
+
+        return view('web.index', compact(
+            'sliders',
+            'categories',
+            'top_operators',
+            'top_organs',
+            'cities'
+        ));
     }
-
     public function salon(Organ $salon)
     {
         $mediaItems = Gallery::forSalon($salon->id)->latest()->get();
@@ -51,7 +155,7 @@ class SiteController extends Controller
             $organService = $serviceNames->get($image->usable_id);
 
             $image->service_name = $organService?->service?->name ?? 'خدمت';
-            $image->service_filter = 'service-'.$image->usable_id;
+            $image->service_filter = 'service-' . $image->usable_id;
 
             return $image;
         });
@@ -86,7 +190,7 @@ class SiteController extends Controller
             ->where('organ_id', $salon->id)
             ->get();
 
-        $grouped = $organServices->groupBy(fn ($os) => $os->service->category->name ?? 'سایر');
+        $grouped = $organServices->groupBy(fn($os) => $os->service->category->name ?? 'سایر');
 
         // آرایشگرهای هر خدمت، یک‌بار برای کل صفحه (به‌جای کوئری داخل حلقه)
         $operatorsByService = [];
