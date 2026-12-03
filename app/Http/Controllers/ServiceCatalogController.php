@@ -20,7 +20,7 @@ class ServiceCatalogController extends Controller
 
     public function create()
     {
-        $categories = Category::all();
+        $categories = Category::whereNotNull('parent_id')->get();
 
         $contractTemplates = ContractTemplate::where('created_by', auth()->id())->get();
 
@@ -32,7 +32,7 @@ class ServiceCatalogController extends Controller
 
     public function store(Request $request)
     {
-        $contractTemplates = ContractTemplate::where('created_by',Auth::user()->id)->get();
+        $contractTemplates = ContractTemplate::where('created_by', Auth::user()->id)->get();
 
         $rules = [
             'name' => 'required|string|max:255',
@@ -109,7 +109,7 @@ class ServiceCatalogController extends Controller
 
     public function edit(Service $service)
     {
-        $categories = Category::all();
+        $categories = Category::whereNotNull('parent_id')->get();
 
         $contractTemplates = ContractTemplate::where('created_by', auth()->id())->get();
 

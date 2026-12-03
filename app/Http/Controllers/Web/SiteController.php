@@ -234,10 +234,13 @@ class SiteController extends Controller
         $cityId = City::where('title', $city)->first();
 
         $query = OrganService::query()
-            ->with(['service.category', 'organ'])
-            ->whereHas('organ', function ($q) use ($cityId) {
-                $q->where('city_id', $cityId?->id ?? 8);
-            });
+            ->with(['service.category', 'organ']);
+
+        // $query = OrganService::query()
+        //     ->with(['service.category', 'organ'])
+        //     ->whereHas('organ', function ($q) use ($cityId) {
+        //         $q->where('city_id', $cityId?->id ?? 8);
+        //     });
 
         // Category
         if ($category) {

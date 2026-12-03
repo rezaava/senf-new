@@ -173,10 +173,10 @@
                         <div class="d-flex justify-content-between mb-2">
                             <span class="fw-bold text-muted">{{ number_format($organService->price) }} تومان</span>
                         </div>
-
+{{-- 
                         <div class="text-muted mb-2">
                             <i class="bi bi-clock"></i> مدت زمان: {{ $organService->time }}
-                        </div>
+                        </div> --}}
                     </div>
                 </div>
             </a>
