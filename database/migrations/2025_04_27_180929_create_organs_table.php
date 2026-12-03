@@ -30,8 +30,9 @@ return new class extends Migration
             $table->string('website')->nullable();
             $table->string('linkedin')->nullable();
             $table->string('eitaa')->nullable();
+            $table->boolean('needs_intern')->default(0);
+            $table->boolean('needs_hairdresser')->default(0);
             $table->string('rubika')->nullable();
-
         });
     }
 

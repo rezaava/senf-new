@@ -17,6 +17,8 @@ class Organ extends Model
         'postalCode',
         'address',
         'address_details',
+        'needs_intern',
+        'needs_hairdresser',
         'description',
         'instagram',
         'telegram',

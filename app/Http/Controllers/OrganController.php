@@ -38,6 +38,8 @@ class OrganController extends Controller
             'linkedin' => 'nullable|string|max:255',
             'eitaa' => 'nullable|string|max:255',
             'rubika' => 'nullable|string|max:255',
+            'needs_intern' => 'required|boolean',
+            'needs_hairdresser' => 'required|boolean',
             'image' => 'nullable|image',
         ]);
 

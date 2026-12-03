@@ -1013,6 +1013,36 @@
                                     <label class="form-label">توضیحات سالن</label>
                                     <textarea name="description" class="form-control" rows="3">{{ $managerOrgan->description }}</textarea>
                                 </div>
+                                <div class="col-12">
+                                    <hr>
+                                    <h6 class="mb-3">وضعیت جذب نیرو</h6>
+
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input type="hidden" name="needs_intern" value="0">
+                                                <input class="form-check-input" type="checkbox" id="needs_intern"
+                                                    name="needs_intern" value="1"
+                                                    {{ $managerOrgan->needs_intern ? 'checked' : '' }}>
+                                                <label class="form-check-label" for="needs_intern">
+                                                    نیاز به کارآموز دارم
+                                                </label>
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <div class="form-check">
+                                                <input type="hidden" name="needs_hairdresser" value="0">
+                                                <input class="form-check-input" type="checkbox"
+                                                    id="needs_hairdresser" name="needs_hairdresser" value="1"
+                                                    {{ $managerOrgan->needs_hairdresser ? 'checked' : '' }}>
+                                                <label class="form-check-label" for="needs_hairdresser">
+                                                    نیاز به آرایشگر دارم
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
