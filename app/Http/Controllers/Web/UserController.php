@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\City;
 use App\Models\FAQ;
+use App\Models\Reservation;
 use App\Models\User;
 use App\Services\OperatorSalonService;
 use Illuminate\Http\Request;
@@ -28,6 +29,35 @@ class UserController extends Controller
         return view('web.profile', compact('cities', 'salons', 'currentSalon', 'canSwitchSalon', 'faqs'));
     }
 
+    public function beautyHistory()
+    {
+        $reservations = auth()->user()
+            ->reservations()
+            ->with([
+                'operator',
+                'organ',
+                'services.organService.service',
+                'financial',
+            ])
+            ->latest('start_at')
+            ->get();
+
+        return view('web.beauty-history.index', compact('reservations'));
+    }
+
+    public function beautyHistoryShow(Reservation $reservation)
+    {
+        abort_unless($reservation->user_id == auth()->id(), 403);
+
+        $reservation->load([
+            'operator',
+            'organ',
+            'services.organService.service',
+            'financial',
+        ]);
+
+        return view('web.beauty-history.show', compact('reservation'));
+    }
     /**
      * تغییر سالن فعال از داخل صفحه‌ی پروفایل.
      *

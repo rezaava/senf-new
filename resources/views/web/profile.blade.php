@@ -97,6 +97,18 @@
                         <i class="bi bi-chevron-left"></i>
                     </div>
                 </div>
+                <a href="{{ route('beauty-history') }}" class="menu-item text-decoration-none">
+                    <div class="menu-icon">
+                        <i class="bi bi-stars"></i>
+                    </div>
+                    <div class="menu-text">سوابق زیبایی</div>
+                    <div class="menu-badge">
+                        {{ Auth::user()->reservations()->count() }}
+                    </div>
+                    <div class="menu-arrow">
+                        <i class="bi bi-chevron-left"></i>
+                    </div>
+                </a>
             </div>
 
             <!-- بخش آخرین نوبت‌های من -->

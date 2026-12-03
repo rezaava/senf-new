@@ -11,6 +11,7 @@ use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ConsultationController;
+use App\Http\Controllers\SalonExpenseController;
 use App\Http\Controllers\ConsultationDashboardController;
 use App\Http\Controllers\ContractTemplateController;
 use App\Http\Controllers\CouponController;
@@ -134,6 +135,10 @@ Route::middleware('auth')->group(function () {
 
     // user profile
     Route::get('/profile', [WebUserController::class, 'profile'])->name('profile');
+
+    Route::get('/beauty-history', [WebUserController::class, 'beautyHistory'])->name('beauty-history');
+    Route::get('/beauty-history/{reservation}', [WebUserController::class, 'beautyHistoryShow'])->whereNumber('reservation')->name('beauty-history.show');
+
     Route::post('/profile/update', [WebUserController::class, 'update'])->name('profile.update');
     // تغییر سالن فعال از داخل پروفایل (برای کاربرانی که در چند سالن عضو هستند)
     Route::post('/profile/switch-salon', [WebUserController::class, 'switchSalon'])->name('profile.switch-salon');
@@ -420,4 +425,10 @@ Route::get('/admin/ajax/operator-services/{id}', function ($id) {
 // captcha
 Route::get('/refresh-captcha', function () {
     return captcha_img('default');
+});
+
+Route::middleware(['auth', 'role:manager'])->group(function () {
+    Route::get('/dashboard/expenses', [SalonExpenseController::class, 'index'])->name('expenses.index');
+    Route::post('/dashboard/expenses', [SalonExpenseController::class, 'store'])->name('expenses.store');
+    Route::delete('/dashboard/expenses/{id}', [SalonExpenseController::class, 'destroy'])->whereNumber('id')->name('expenses.destroy');
 });
