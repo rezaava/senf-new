@@ -127,4 +127,8 @@ class User extends Authenticatable implements LaratrustUser
     {
         return $this->belongsToMany(OrganService::class, 'favorites')->withTimestamps();
     }
+    public function salonEquipments()
+    {
+        return $this->belongsToMany(SalonEquipment::class,'salon_equipment_user','user_id','salon_equipment_id')->withTimestamps();
+    }
 }

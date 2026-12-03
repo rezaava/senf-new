@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\SalonEquipmentController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
 use App\Http\Controllers\ConsultationController;
@@ -431,4 +432,11 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
     Route::get('/dashboard/expenses', [SalonExpenseController::class, 'index'])->name('expenses.index');
     Route::post('/dashboard/expenses', [SalonExpenseController::class, 'store'])->name('expenses.store');
     Route::delete('/dashboard/expenses/{id}', [SalonExpenseController::class, 'destroy'])->whereNumber('id')->name('expenses.destroy');
+});
+
+Route::middleware(['auth', 'role:manager'])->group(function () {
+    Route::get('/dashboard/equipments', [SalonEquipmentController::class, 'index'])->name('equipments.index');
+    Route::post('/dashboard/equipments', [SalonEquipmentController::class, 'store'])->name('equipments.store');
+    Route::put('/dashboard/equipments/{id}', [SalonEquipmentController::class, 'update'])->whereNumber('id')->name('equipments.update');
+    Route::delete('/dashboard/equipments/{id}', [SalonEquipmentController::class, 'destroy'])->whereNumber('id')->name('equipments.destroy');
 });

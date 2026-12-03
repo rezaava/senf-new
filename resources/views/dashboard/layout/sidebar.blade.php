@@ -276,6 +276,17 @@
                                     href="{{ route('transaction.index') }}" id="add-list"> تراکنش ها </a>
                             </li>
 
+                            <li class="nav-item {{ request()->routeIs('expenses.index') ? 'activeLi' : '' }}">
+                                <a class="nav-link {{ request()->routeIs('expenses.index') ? 'active1' : '' }}"
+                                    href="{{ route('expenses.index') }}" id="add-list"> هزینه‌های جاری </a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="{{ route('equipments.index') }}" class="nav-link">
+                                    <span class="menu-label">مدیریت تجهیزات</span>
+                                </a>
+                            </li>
+
                             <li class="nav-item {{ request()->routeIs('reports.show') ? 'activeLi' : '' }}">
                                 <a class="nav-link {{ request()->routeIs('reports.show') ? 'active1' : '' }}"
                                     href="{{ route('reports.show', Auth::user()->organSelected) }}" id="add-list">
