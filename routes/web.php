@@ -175,8 +175,17 @@ Route::prefix('dashboard/gallery')->name('organ.gallery.')->group(function () {
     Route::delete('/{galleryId}', [OrganGalleryController::class, 'destroy'])->name('destroy');
 });
 
-Route::get('/dashboard/customers/{reservation?}', [CustomerController::class, 'index'])->name('customers.index');
+Route::middleware(['auth', 'role:admin|manager|operator'])->group(function () {
 
+    // لیست مشتریان
+    Route::get('/dashboard/customers', [CustomerController::class, 'index'])
+        ->name('customers.index');
+
+    // جزئیات مشتری و نوبت‌های او
+    Route::get('/dashboard/customers/{customer}', [CustomerController::class, 'show'])
+        ->whereNumber('customer')
+        ->name('customers.show');
+});
 Route::put('/dashboard/customers/{reservation}', [CustomerController::class, 'updateReservation'])->name('customers.reservation.update');
 
 Route::delete('/dashboard/customers/{reservation}', [CustomerController::class, 'deleteReservation'])->name('customers.reservation.delete');

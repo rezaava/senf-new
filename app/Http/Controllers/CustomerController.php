@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Reservation;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -10,49 +11,92 @@ use Carbon\Carbon;
 
 class CustomerController extends Controller
 {
-    public function index($reservation = null)
+    public function index()
     {
         $user = Auth::user();
 
-        // نمایش جزئیات نوبت
-        if ($reservation !== null) {
-            if (!$user->hasRole('admin')) {
-                abort(403);
-            }
+        $this->checkReservationAccess($user);
 
-            return $this->reservationDetails($reservation);
-        }
+        $customers = User::query()
+            ->whereHas('reservations', function ($query) use ($user) {
+                $this->applyReservationAccess($query, $user);
+            })
+            ->withCount([
+                'reservations as reservations_count' => function ($query) use ($user) {
+                    $this->applyReservationAccess($query, $user);
+                }
+            ])
+            ->withMax([
+                'reservations as last_reservation_at' => function ($query) use ($user) {
+                    $this->applyReservationAccess($query, $user);
+                }
+            ], 'start_at')
+            ->orderByDesc('last_reservation_at')
+            ->get();
 
-        // لیست نوبت‌ها (کد قبلی)
-        $query = Reservation::with([
+        return view('dashboard.customers.index', compact('customers'));
+    }
+
+
+    public function show(User $customer)
+    {
+        $user = Auth::user();
+
+        $this->checkReservationAccess($user);
+
+        $reservations = Reservation::with([
             'costumer',
             'operator',
             'organ',
             'services.organService.service',
             'financial',
-        ]);
+        ])
+            ->where('user_id', $customer->id)
+            ->where(function ($query) use ($user) {
+                $this->applyReservationAccess($query, $user);
+            })
+            ->orderByDesc('start_at')
+            ->get();
 
+        if ($reservations->isEmpty()) {
+            abort(404);
+        }
+
+        return view('dashboard.customers.show', compact(
+            'customer',
+            'reservations'
+        ));
+    }
+
+
+    private function checkReservationAccess($user)
+    {
+        if (
+            !$user->hasRole('admin') &&
+            !$user->hasRole('manager') &&
+            !$user->hasRole('operator')
+        ) {
+            abort(403);
+        }
+    }
+
+
+    private function applyReservationAccess($query, $user)
+    {
         if ($user->hasRole('manager')) {
             $organ = $user->organSelected;
 
             if (!$organ) {
-                return redirect()->back()->with('fail', 'صنف معتبر نمی‌باشد');
+                abort(403, 'صنف معتبر نمی‌باشد');
             }
 
             $query->where('organ_id', $organ->id);
-
         } elseif ($user->hasRole('operator')) {
             $query->where('operator_id', $user->id);
-
-        } elseif (!$user->hasRole('admin')) {
-            abort(403);
         }
 
-        $reservations = $query->orderByDesc('start_at')->get();
-
-        return view('dashboard.customers.index', compact('reservations'));
+        // ادمین محدودیتی ندارد.
     }
-
     // نمایش صفحه جزئیات نوبت
     private function reservationDetails($id)
     {
