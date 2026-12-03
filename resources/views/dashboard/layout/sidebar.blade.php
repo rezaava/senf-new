@@ -78,6 +78,18 @@
             </li>
             @if (Auth::user()->hasRole('manager'))
                 <li class="nav-item">
+                    <a href="{{ route('attendance.index') }}"
+                        class="nav-link {{ request()->routeIs('attendance.*') ? 'active' : '' }}">
+                        <i class="fa-solid fa-calendar-check ms-2"></i>
+                        <span class="menu-label">
+                            حضور و غیاب
+                        </span>
+
+                    </a>
+                </li>
+            @endif
+            @if (Auth::user()->hasRole('manager'))
+                <li class="nav-item">
                     <a class="nav-link {{ request()->routeIs('calende.organ') ? 'active' : '' }}"
                         href="{{ route('calende.organ', Auth::user()->organSelected) }}">
                         <i class="fas fa-calendar-days"></i>
@@ -899,7 +911,8 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
 
-                    <form action="{{ route('dashboard.organ.update', $managerOrgan->id) }}" method="POST" enctype="multipart/form-data">
+                    <form action="{{ route('dashboard.organ.update', $managerOrgan->id) }}" method="POST"
+                        enctype="multipart/form-data">
                         @csrf
 
                         <div class="modal-body text-start" style="max-height:65vh;overflow-y:auto">
