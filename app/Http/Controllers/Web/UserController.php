@@ -112,9 +112,10 @@ class UserController extends Controller
         $this->prepareForValidation($request);
 
         $rules = [
-            'name' => 'required|string',
+            'name' => 'required|string|max:255',
+            'last_name' => 'required|string|max:255',
             'mobile' => 'required|regex:/^09\d{9}$/',
-            'birthDate' => ['nullable', 'regex:/^\d{4}\/\d{1,2}\/\d{1,2}$/'],
+            'birthDate' => ['nullable', 'regex:/^\d{4}\\/\d{1,2}\\/\d{1,2}$/'],
             'address' => 'nullable|string|max:500',
             'address_details' => 'nullable|string|max:200',
             'image' => 'nullable|image',
@@ -122,6 +123,7 @@ class UserController extends Controller
 
         $messages = [
             'name.required' => 'لطفا نام خود را وارد کنید.',
+            'last_name.required' => 'لطفا نام خانوادگی خود را وارد کنید.',
             'mobile.required' => 'شماره موبایل خود را وارد کنید.',
             'mobile.regex' => 'شماره موبایل باید 11 رقمی باشد و با 09 شروع شود.',
             'birthDate.regex' => 'فرمت تاریخ تولد صحیح نیست. (مثال: 1404/01/11)',
@@ -142,6 +144,7 @@ class UserController extends Controller
         $user = User::findOrFail(auth()->id());
 
         $user->name = $request->name;
+        $user->last_name = $request->last_name;
         $user->mobile = $request->mobile;
 
         if (!$user->hasRole('user')) {
@@ -167,7 +170,7 @@ class UserController extends Controller
 
         // آپلود تصویر پروفایل
         if ($request->hasFile('image')) {
-            $directory = ('uploads/users');
+            $directory = 'uploads/users';
 
             if (!file_exists($directory)) {
                 mkdir($directory, 0755, true);
@@ -184,10 +187,8 @@ class UserController extends Controller
 
             // حذف تصویر قبلی
             if ($oldImage && str_starts_with($oldImage, 'uploads/users/')) {
-                $oldImagePath = ($oldImage);
-
-                if (file_exists($oldImagePath)) {
-                    unlink($oldImagePath);
+                if (file_exists($oldImage)) {
+                    unlink($oldImage);
                 }
             }
         }

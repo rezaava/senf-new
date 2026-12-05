@@ -950,86 +950,88 @@
                                     <input type="file" name="image" class="form-control" accept="image/*"
                                         onchange="previewOrganImage(this)">
                                 </div>
+
                                 <div class="col-md-6">
                                     <label class="form-label">نام سالن *</label>
-                                    <input type="text" name="name" class="form-control"
+                                    <input type="text" name="name" class="form-control" dir="rtl"
                                         value="{{ $managerOrgan->name }}" required>
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">شماره تلفن</label>
-                                    <input type="text" name="phone" class="form-control"
+                                    <input type="text" name="phone" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->phone }}">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">شماره موبایل *</label>
-                                    <input type="text" name="mobile" class="form-control"
+                                    <input type="text" name="mobile" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->mobile }}" required>
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">ایمیل</label>
-                                    <input type="email" name="email" class="form-control"
+                                    <input type="email" name="email" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->email }}">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">کد پستی</label>
-                                    <input type="text" name="postalCode" class="form-control"
+                                    <input type="text" name="postalCode" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->postalCode }}">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">اینستاگرام</label>
-                                    <input type="text" name="instagram" class="form-control"
+                                    <input type="text" name="instagram" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->instagram }}">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">تلگرام</label>
-                                    <input type="text" name="telegram" class="form-control"
+                                    <input type="text" name="telegram" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->telegram }}">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">واتساپ</label>
-                                    <input type="text" name="whatsapp" class="form-control"
+                                    <input type="text" name="whatsapp" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->whatsapp }}">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">لینکدین</label>
-                                    <input type="text" name="linkedin" class="form-control"
+                                    <input type="text" name="linkedin" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->linkedin }}">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">ایتا</label>
-                                    <input type="text" name="eitaa" class="form-control"
+                                    <input type="text" name="eitaa" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->eitaa }}">
                                 </div>
 
                                 <div class="col-md-6">
                                     <label class="form-label">روبیکا</label>
-                                    <input type="text" name="rubika" class="form-control"
+                                    <input type="text" name="rubika" class="form-control" dir="ltr"
                                         value="{{ $managerOrgan->rubika }}">
                                 </div>
 
                                 <div class="col-12">
                                     <label class="form-label">آدرس</label>
-                                    <textarea name="address" class="form-control" rows="2" required>{{ $managerOrgan->address }}</textarea>
+                                    <textarea name="address" class="form-control" rows="2" dir="rtl" required>{{ $managerOrgan->address }}</textarea>
                                 </div>
 
                                 <div class="col-12">
                                     <label class="form-label">ادامه آدرس</label>
-                                    <textarea name="address_details" class="form-control" rows="2">{{ $managerOrgan->address_details }}</textarea>
+                                    <textarea name="address_details" class="form-control" rows="2" dir="rtl">{{ $managerOrgan->address_details }}</textarea>
                                 </div>
 
                                 <div class="col-12">
                                     <label class="form-label">توضیحات سالن</label>
-                                    <textarea name="description" class="form-control" rows="3">{{ $managerOrgan->description }}</textarea>
+                                    <textarea name="description" class="form-control" rows="3" dir="rtl">{{ $managerOrgan->description }}</textarea>
                                 </div>
+
                                 <div class="col-12">
                                     <hr>
                                     <h6 class="mb-3">وضعیت جذب نیرو</h6>

@@ -192,14 +192,31 @@
                     <form id="editProfileForm" action="{{ route('profile.update') }}" method="POST"
                         enctype="multipart/form-data">
                         @csrf
+
                         <div class="mb-3">
-                            <label for="fullName" class="form-label">نام و نام خانوادگی</label>
-                            <input type="text" class="form-control" name="name" id="fullName"
-                                value="{{ Auth::user()->name }}">
+                            <label for="name" class="form-label">نام</label>
+                            <input type="text" class="form-control" name="name" id="name"
+                                value="{{ old('name', Auth::user()->name) }}"
+                                dir="rtl"
+                                pattern="[\u0600-\u06FF\s]+"
+                                oninput="this.value = this.value.replace(/[^\u0600-\u06FF\s]/g, '')">
                             @error('name')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
                         </div>
+
+                        <div class="mb-3">
+                            <label for="last_name" class="form-label">نام خانوادگی</label>
+                            <input type="text" class="form-control" name="last_name" id="last_name"
+                                value="{{ old('last_name', Auth::user()->last_name) }}"
+                                dir="rtl"
+                                pattern="[\u0600-\u06FF\s]+"
+                                oninput="this.value = this.value.replace(/[^\u0600-\u06FF\s]/g, '')">
+                            @error('last_name')
+                                <span class="text-danger">{{ $message }}</span>
+                            @enderror
+                        </div>
+
                         <div class="mb-3">
                             <label class="form-label">تصویر پروفایل</label>
 
@@ -216,15 +233,17 @@
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
                         </div>
+
                         <div class="mb-3">
                             <label for="phone" class="form-label">شماره موبایل</label>
                             <input type="tel" class="form-control" name="mobile" id="phone"
-                                value="{{ old('mobile', Auth::user()->mobile) }}" maxlength="11" inputmode="numeric"
-                                dir="ltr" placeholder="09xxxxxxxxx">
+                                value="{{ old('mobile', Auth::user()->mobile) }}" maxlength="11"
+                                inputmode="numeric" dir="ltr" placeholder="09xxxxxxxxx">
                             @error('mobile')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
                         </div>
+
                         @if (!Auth::user()->hasRole('user'))
                             <div class="mb-3">
                                 <label for="meliCode" class="form-label">کد ملی</label>
@@ -236,13 +255,14 @@
                                 @enderror
                             </div>
                         @endif
+
                         <div class="mb-3">
                             <label for="birthDate" class="form-label">تاریخ تولد</label>
 
                             <div class="position-relative">
                                 <input type="text" class="form-control" name="birthDate" id="birthDate"
                                     placeholder="1404/01/11" autocomplete="off"
-                                    value="{{ old('birthDate', Auth::user()->birthDate ? Jdate(Auth::user()->birthDate)->format('Y/m/d') : '') }}">>
+                                    value="{{ old('birthDate', Auth::user()->birthDate ? Jdate(Auth::user()->birthDate)->format('Y/m/d') : '') }}">
                                 <i class="fas fa-calendar-alt position-absolute"
                                     style="left: 15px; top: 50%; transform: translateY(-50%); pointer-events: none;">
                                 </i>
@@ -261,11 +281,13 @@
                                     <i class="bi bi-geo-alt me-1"></i> انتخاب از نقشه
                                 </button>
                             </div>
-                            <textarea name="address" id="address" class="form-control mt-2" readonly>{{ old('address', Auth::user()->address) }}</textarea>
+                            <textarea name="address" id="address" class="form-control mt-2"
+                                readonly>{{ old('address', Auth::user()->address) }}</textarea>
                             @error('address')
                                 <span class="text-danger">{{ $message }}</span>
                             @enderror
                         </div>
+
                         <div class="mb-3">
                             <label for="address_details" class="form-label">ادامه‌ی آدرس (پلاک، طبقه، واحد و ...)</label>
                             <input type="text" class="form-control" id="address_details" name="address_details"
