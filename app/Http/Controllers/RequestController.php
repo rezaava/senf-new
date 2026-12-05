@@ -14,6 +14,56 @@ use Illuminate\Support\Facades\Auth;
 
 class RequestController extends Controller
 {
+    public function availableIndependentOperators()
+    {
+        $requests = ModelsRequest::with('user')
+            ->where('organ_id', 0)
+            ->where('status', 3)
+            ->latest()
+            ->paginate(20);
+
+        return view('dashboard.request.available-independent-operators', compact('requests'));
+    }
+
+    public function showIndependentOperator(ModelsRequest $request)
+    {
+        abort_unless(
+            $request->organ_id == 0 && $request->status == 3,
+            404
+        );
+
+        $request->load('user');
+
+        $details = $request->details ?? [];
+
+        $skills = Service::whereIn('id', $request->skills ?? [])
+            ->pluck('name');
+
+        return view('dashboard.request.independent-operator-details', compact(
+            'request',
+            'details',
+            'skills'
+        ));
+    }
+    public function independentOperators()
+    {
+        $users = ModelsRequest::with('user')
+            ->where('organ_id', 0)
+            ->latest()
+            ->get();
+
+        return view('dashboard.request.independent-operators', compact('users'));
+    }
+
+    public function continueIndependentOperator($id)
+    {
+        $request = ModelsRequest::where('organ_id', 0)
+            ->findOrFail($id);
+        $request->status = 3;
+        $request->save();
+
+        return back()->with('success', 'وضعیت درخواست با موفقیت تغییر کرد.');
+    }
     public function cooperation()
     {
         $user = User::findOrFail(Auth::id());
@@ -69,13 +119,13 @@ class RequestController extends Controller
     {
         $code = trim($request->query('code', ''));
 
-        if (! $code || ! ctype_digit($code)) {
+        if (!$code || !ctype_digit($code)) {
             return response()->json(['found' => false]);
         }
 
         $organ = \App\Models\Organ::find($code);
 
-        if (! $organ) {
+        if (!$organ) {
             return response()->json(['found' => false]);
         }
 
@@ -99,7 +149,7 @@ class RequestController extends Controller
     {
         $organ = Organ::find($id);
 
-        if (! $organ) {
+        if (!$organ) {
             return response()->json(['found' => false]);
         }
 
@@ -146,7 +196,7 @@ class RequestController extends Controller
         $skills = Service::whereIn('id', $skillIds)->pluck('name');
 
         // قرارداد فقط برای غیر کارآموز
-        if (! $isTrainee) {
+        if (!$isTrainee) {
             $contract = null;
 
             if ($request->requestable_type === 'App\\Models\\Organ' && $organ) {

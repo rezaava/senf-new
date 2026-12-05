@@ -405,6 +405,11 @@
                                 <a class="nav-link {{ request()->routeIs('slot-requests.index') ? 'active1' : '' }}"
                                     href="{{ route('slot-requests.index') }}" id="show-list"> درخواست های رزرو</a>
                             </li>
+                            <li class="nav-item">
+                                <a href="{{ route('manager.independent-operators') }}" class="nav-link">
+                                    <span class="menu-label">آرایشگران مستقل</span>
+                                </a>
+                            </li>
 
                             <li class="nav-item {{ request()->routeIs('tickets.index') ? 'activeLi' : '' }}">
                                 <a class="nav-link {{ request()->routeIs('tickets.index') ? 'active1' : '' }}"
@@ -721,6 +726,12 @@
                             <li class="nav-item {{ request()->routeIs('request.list') ? 'activeLi' : '' }}">
                                 <a class="nav-link {{ request()->routeIs('request.list') ? 'active1' : '' }}"
                                     href="{{ route('request.list') }}" id="show-list"> درخواست ها</a>
+                            </li>
+
+                            <li class="nav-item">
+                                <a href="{{ route('request.independent-operators') }}" class="nav-link">
+                                    <span class="menu-label">آرایشگران مستقل</span>
+                                </a>
                             </li>
 
                             <li class="nav-item {{ request()->routeIs('tickets.index') ? 'activeLi' : '' }}">

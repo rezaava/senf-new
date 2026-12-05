@@ -272,6 +272,9 @@ Route::middleware(['auth', 'role:admin|manager|operator|user'])->group(function 
         Route::prefix('/oporatorNoOrgan')->group(function () {
             Route::get('/{id?}', [UserController::class, 'oporatorNoOrganList'])->name('oporatorNoOrgan.list');
         });
+        Route::get('/dashboard/independent-operators', [RequestController::class, 'independentOperators'])->name('request.independent-operators');
+        Route::post('/dashboard/independent-operators/{id}/continue', [RequestController::class, 'continueIndependentOperator'])->whereNumber('id')->name('request.independent-operators.continue');
+        Route::get('/dashboard/independent-operators/{request}',[RequestController::class, 'showIndependentOperator'])->name('manager.independent-operators.show');
         // categories
         Route::prefix('/categories')->group(function () {
             Route::get('/', [CategoryController::class, 'list'])->name('category.list');
@@ -432,13 +435,13 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
     Route::get('/dashboard/expenses', [SalonExpenseController::class, 'index'])->name('expenses.index');
     Route::post('/dashboard/expenses', [SalonExpenseController::class, 'store'])->name('expenses.store');
     Route::delete('/dashboard/expenses/{id}', [SalonExpenseController::class, 'destroy'])->whereNumber('id')->name('expenses.destroy');
-});
 
-Route::middleware(['auth', 'role:manager'])->group(function () {
     Route::get('/dashboard/equipments', [SalonEquipmentController::class, 'index'])->name('equipments.index');
     Route::post('/dashboard/equipments', [SalonEquipmentController::class, 'store'])->name('equipments.store');
     Route::put('/dashboard/equipments/{id}', [SalonEquipmentController::class, 'update'])->whereNumber('id')->name('equipments.update');
     Route::delete('/dashboard/equipments/{id}', [SalonEquipmentController::class, 'destroy'])->whereNumber('id')->name('equipments.destroy');
+    Route::get('/dashboard/independent-operators', [RequestController::class, 'availableIndependentOperators'])->name('manager.independent-operators');
+
 });
 
 use App\Http\Controllers\SiteSettingController;
