@@ -15,38 +15,63 @@ class DiscountCodeController extends Controller
 {
     public function index()
     {
-        $isAdmin = Auth::user()->hasRole('admin');
+        $user = Auth::user();
 
-        $discountCodes = DiscountCode::with([
+        $isAdmin = $user->hasRole('admin');
+        $isManager = $user->hasRole('manager');
+
+        if (!$isAdmin && !$isManager) {
+            abort(403);
+        }
+
+        $query = DiscountCode::with([
             'user',
             'organ',
             'operator',
-        ])->latest()->get();
+        ]);
 
-        $organs = $isAdmin ? collect() : Organ::all();
+        if ($isManager) {
+            if (!$user->organ_id) {
+                abort(403, 'برای حساب شما سالنی ثبت نشده است.');
+            }
 
-        $operators = $isAdmin
-            ? collect()
-            : User::whereNotNull('organ_id')
+            $query->where('user_id', $user->id);
+        }
+
+        $discountCodes = $query->latest()->get();
+
+        $organs = collect();
+
+        $operators = $isManager
+            ? User::where('organ_id', $user->organ_id)
                 ->get()
-                ->filter(fn($user) => $user->hasRole('operator'))
-                ->values();
+                ->filter(fn($operator) => $operator->hasRole('operator'))
+                ->values()
+            : collect();
 
         return view('dashboard.discount-codes.index', compact(
             'discountCodes',
             'organs',
             'operators',
-            'isAdmin'
+            'isAdmin',
+            'isManager'
         ));
     }
 
     public function store(Request $request)
     {
+        $user = Auth::user();
+
+        $isAdmin = $user->hasRole('admin');
+        $isManager = $user->hasRole('manager');
+
+        if (!$isAdmin && !$isManager) {
+            abort(403);
+        }
+
         $validated = $this->validateData($request);
 
         try {
-            $isAdmin = Auth::user()->hasRole('admin');
-
             $startsAt = $this->convertJalaliDate(
                 $validated['starts_at']
             )->startOfDay();
@@ -62,14 +87,19 @@ class DiscountCodeController extends Controller
                 ], 422);
             }
 
-            $organId = $isAdmin ? null : ($validated['organ_id'] ?? null);
-            $operatorId = $isAdmin ? null : ($validated['operator_id'] ?? null);
+            $organId = $isManager
+                ? $user->organ_id
+                : null;
+
+            $operatorId = $isManager
+                ? ($validated['operator_id'] ?? null)
+                : null;
 
             $this->validateOperatorOrgan($organId, $operatorId);
 
             $discountCode = new DiscountCode();
 
-            $discountCode->user_id = Auth::id();
+            $discountCode->user_id = $user->id;
             $discountCode->organ_id = $organId;
             $discountCode->operator_id = $operatorId;
             $discountCode->code = strtoupper(trim($validated['code']));
@@ -158,6 +188,18 @@ class DiscountCodeController extends Controller
 
     public function destroy(DiscountCode $discountCode)
     {
+        $user = Auth::user();
+
+        if (
+            !$user->hasRole('admin') &&
+            (
+                !$user->hasRole('manager') ||
+                $discountCode->user_id != $user->id
+            )
+        ) {
+            abort(403);
+        }
+
         $discountCode->delete();
 
         return response()->json([

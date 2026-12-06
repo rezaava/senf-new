@@ -193,7 +193,7 @@ Route::middleware(['auth', 'role:admin|manager|operator'])->group(function () {
         ->whereNumber('customer')
         ->name('customers.show');
 
-    Route::get('/dashboard/customers/{customer}/reservations/{reservation}',[CustomerController::class, 'reservationDetailsP'])->name('customers.reservations.show');
+    Route::get('/dashboard/customers/{customer}/reservations/{reservation}', [CustomerController::class, 'reservationDetailsP'])->name('customers.reservations.show');
 });
 Route::put('/dashboard/customers/{reservation}', [CustomerController::class, 'updateReservation'])->name('customers.reservation.update');
 
@@ -240,6 +240,11 @@ Route::middleware(['auth', 'role:admin|manager|operator|user'])->group(function 
     });
 
     Route::prefix('/dashboard')->group(function () {
+        Route::get('/discount-codes', [DiscountCodeController::class, 'index'])->name('discount-codes.index');
+        Route::post('/discount-codes', [DiscountCodeController::class, 'store'])->name('discount-codes.store');
+        Route::post('/discount-codes/{discountCode}/update', [DiscountCodeController::class, 'update'])->name('discount-codes.update');
+        Route::post('/discount-codes/{discountCode}/delete', [DiscountCodeController::class, 'destroy'])->name('discount-codes.destroy');
+
         Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
         Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
         // FAQs
@@ -277,7 +282,7 @@ Route::middleware(['auth', 'role:admin|manager|operator|user'])->group(function 
         });
         Route::get('/dashboard/independent-operators', [RequestController::class, 'independentOperators'])->name('request.independent-operators');
         Route::post('/dashboard/independent-operators/{id}/continue', [RequestController::class, 'continueIndependentOperator'])->whereNumber('id')->name('request.independent-operators.continue');
-        Route::get('/dashboard/independent-operators/{request}',[RequestController::class, 'showIndependentOperator'])->name('manager.independent-operators.show');
+        Route::get('/dashboard/independent-operators/{request}', [RequestController::class, 'showIndependentOperator'])->name('manager.independent-operators.show');
         // categories
         Route::prefix('/categories')->group(function () {
             Route::get('/', [CategoryController::class, 'list'])->name('category.list');
@@ -452,9 +457,4 @@ use App\Http\Controllers\SiteSettingController;
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->group(function () {
     Route::get('/site-setting', [SiteSettingController::class, 'index'])->name('site-setting.index');
     Route::put('/site-setting/{section}', [SiteSettingController::class, 'update'])->name('site-setting.update');
-
-    Route::get('/discount-codes', [DiscountCodeController::class, 'index'])->name('discount-codes.index');
-    Route::post('/discount-codes', [DiscountCodeController::class, 'store'])->name('discount-codes.store');
-    Route::post('/discount-codes/{discountCode}/update', [DiscountCodeController::class, 'update'])->name('discount-codes.update');
-    Route::post('/discount-codes/{discountCode}/delete', [DiscountCodeController::class, 'destroy'])->name('discount-codes.destroy');
 });

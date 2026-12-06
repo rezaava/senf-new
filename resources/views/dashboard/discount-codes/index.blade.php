@@ -221,12 +221,6 @@
                                 <th>کد تخفیف</th>
                                 <th>نوع</th>
                                 <th>مقدار</th>
-
-                                @if(!$isAdmin)
-                                    <th>سالن</th>
-                                    <th>آرایشگر</th>
-                                @endif
-
                                 <th>شروع اعتبار</th>
                                 <th>پایان اعتبار</th>
                                 <th>استفاده</th>
@@ -253,11 +247,6 @@
                                         <strong>{{ number_format($discount->value) }}</strong>
                                         {{ $discount->type === 'percent' ? '٪' : 'تومان' }}
                                     </td>
-
-                                    @if(!$isAdmin)
-                                        <td>{{ $discount->organ->name ?? 'همه سالن‌ها' }}</td>
-                                        <td>{{ $discount->operator->name ?? 'همه آرایشگرها' }}</td>
-                                    @endif
 
                                     <td>
                                         {{ $discount->starts_at ? Jalalian::fromCarbon($discount->starts_at)->format('Y/m/d') : '-' }}
@@ -291,8 +280,6 @@
                                                     'code' => $discount->code,
                                                     'type' => $discount->type,
                                                     'value' => $discount->value,
-                                                    'organ_id' => $discount->organ_id,
-                                                    'operator_id' => $discount->operator_id,
                                                     'starts_at' => $discount->starts_at ? Jalalian::fromCarbon($discount->starts_at)->format('Y/m/d') : '',
                                                     'expires_at' => $discount->expires_at ? Jalalian::fromCarbon($discount->expires_at)->format('Y/m/d') : '',
                                                     'usage_limit' => $discount->usage_limit,
@@ -312,7 +299,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="{{ $isAdmin ? 10 : 12 }}" class="empty-state">
+                                    <td colspan="10" class="empty-state">
                                         <i class="fa fa-ticket fa-2x mb-3 d-block"></i>
                                         هنوز کد تخفیفی ثبت نشده است.
                                     </td>
@@ -381,30 +368,6 @@
                                     class="form-control" min="1" step="0.01" required>
                             </div>
 
-                            @if(!$isAdmin)
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">سالن</label>
-                                    <select name="organ_id" id="organ_id" class="form-select">
-                                        <option value="">همه سالن‌ها</option>
-                                        @foreach($organs as $organ)
-                                            <option value="{{ $organ->id }}">{{ $organ->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-
-                                <div class="col-md-6 mb-3">
-                                    <label class="form-label">آرایشگر</label>
-                                    <select name="operator_id" id="operator_id" class="form-select">
-                                        <option value="">همه آرایشگرها</option>
-                                        @foreach($operators as $operator)
-                                            <option value="{{ $operator->id }}" data-organ-id="{{ $operator->organ_id }}">
-                                                {{ $operator->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            @endif
-
                             <div class="col-md-6 mb-3">
                                 <label class="form-label">محدودیت استفاده</label>
                                 <input type="number" name="usage_limit" id="usage_limit"
@@ -463,8 +426,6 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
 
-            const isAdmin = @json($isAdmin);
-
             const modalElement = document.getElementById('discountModal');
             const discountModal = new bootstrap.Modal(modalElement);
             const form = document.getElementById('discountForm');
@@ -474,8 +435,6 @@
                 code: document.getElementById('code'),
                 type: document.getElementById('type'),
                 value: document.getElementById('value'),
-                organ: document.getElementById('organ_id'),
-                operator: document.getElementById('operator_id'),
                 starts: document.getElementById('starts_at'),
                 expires: document.getElementById('expires_at'),
                 limit: document.getElementById('usage_limit'),
@@ -522,44 +481,12 @@
                 errorsBox.appendChild(ul);
             }
 
-            function filterOperators(selectedOperator = '') {
-                if (isAdmin || !fields.organ || !fields.operator) return;
-
-                const selectedOrgan = fields.organ.value;
-
-                Array.from(fields.operator.options).forEach(option => {
-                    if (!option.value) {
-                        option.hidden = false;
-                        return;
-                    }
-
-                    option.hidden = !selectedOrgan ||
-                        option.dataset.organId !== selectedOrgan;
-                });
-
-                if (selectedOperator) {
-                    const option = Array.from(fields.operator.options).find(
-                        item => item.value === String(selectedOperator) && !item.hidden
-                    );
-
-                    fields.operator.value = option ? selectedOperator : '';
-                } else {
-                    fields.operator.value = '';
-                }
-            }
-
             function resetForm() {
                 form.reset();
 
                 fields.id.value = '';
                 fields.active.checked = true;
                 fields.activeValue.value = '1';
-
-                if (!isAdmin) {
-                    fields.organ.value = '';
-                    fields.operator.value = '';
-                    filterOperators();
-                }
 
                 errorsBox.classList.add('d-none');
                 errorsBox.textContent = '';
@@ -569,10 +496,6 @@
 
                 valueLabel.textContent = 'مبلغ تخفیف (تومان)';
                 fields.value.removeAttribute('max');
-            }
-
-            if (!isAdmin) {
-                fields.organ.addEventListener('change', () => filterOperators());
             }
 
             fields.type.addEventListener('change', function () {
@@ -589,12 +512,10 @@
                 fields.activeValue.value = this.checked ? '1' : '0';
             });
 
-            // فقط حروف انگلیسی و اعداد
             fields.code.addEventListener('input', function () {
                 this.value = this.value.replace(/[^a-zA-Z0-9]/g, '').toUpperCase();
             });
 
-            // ساخت کد تصادفی ۸ کاراکتری
             document.getElementById('generateCodeBtn').addEventListener('click', function () {
                 const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
                 const randomValues = new Uint8Array(8);
@@ -631,11 +552,6 @@
                     fields.type.value = discount.type;
                     fields.type.dispatchEvent(new Event('change'));
                     fields.value.value = discount.value;
-
-                    if (!isAdmin) {
-                        fields.organ.value = discount.organ_id || '';
-                        filterOperators(discount.operator_id || '');
-                    }
 
                     fields.starts.value = discount.starts_at;
                     fields.expires.value = discount.expires_at;

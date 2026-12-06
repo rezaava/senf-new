@@ -151,6 +151,11 @@
                                 <a class="nav-link {{ request()->routeIs('contract-templates.index') ? 'active1' : '' }}"
                                     href="{{ route('contract-templates.index') }}" id="add-list">قرارداد ها </a>
                             </li>
+                                                        <li
+                                class="nav-item {{ request()->routeIs('discount-codes.index') ? 'activeLi' : '' }}">
+                                <a class="nav-link {{ request()->routeIs('discount-codes.index') ? 'active1' : '' }}"
+                                    href="{{ route('discount-codes.index') }}" id="add-list">کد های تخفیف</a>
+                            </li>
 
                             {{-- <li class="nav-item {{ request()->routeIs('site-rules.edit') ? 'activeLi' : '' }}">
                                 <a class="nav-link {{ request()->routeIs('site-rules.edit') ? 'active1' : '' }}"
