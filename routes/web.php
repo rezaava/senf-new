@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BannerController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\DiscountCodeController;
 use App\Http\Controllers\SalonEquipmentController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
@@ -451,4 +452,9 @@ use App\Http\Controllers\SiteSettingController;
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->group(function () {
     Route::get('/site-setting', [SiteSettingController::class, 'index'])->name('site-setting.index');
     Route::put('/site-setting/{section}', [SiteSettingController::class, 'update'])->name('site-setting.update');
+
+    Route::get('/discount-codes', [DiscountCodeController::class, 'index'])->name('discount-codes.index');
+    Route::post('/discount-codes', [DiscountCodeController::class, 'store'])->name('discount-codes.store');
+    Route::post('/discount-codes/{discountCode}/update', [DiscountCodeController::class, 'update'])->name('discount-codes.update');
+    Route::post('/discount-codes/{discountCode}/delete', [DiscountCodeController::class, 'destroy'])->name('discount-codes.destroy');
 });
