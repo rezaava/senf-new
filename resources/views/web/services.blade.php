@@ -1,6 +1,6 @@
 @extends('web.layouts.master')
 @section('head')
-    <title>دخدمات دسته بندی {{ $category->name }}</title>
+    <title>دخدمات دسته بندی</title>
     <style>
         .card-custom:hover {
             transform: translateY(-2px);

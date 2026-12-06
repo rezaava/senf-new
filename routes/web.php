@@ -191,6 +191,8 @@ Route::middleware(['auth', 'role:admin|manager|operator'])->group(function () {
     Route::get('/dashboard/customers/{customer}', [CustomerController::class, 'show'])
         ->whereNumber('customer')
         ->name('customers.show');
+
+    Route::get('/dashboard/customers/{customer}/reservations/{reservation}',[CustomerController::class, 'reservationDetailsP'])->name('customers.reservations.show');
 });
 Route::put('/dashboard/customers/{reservation}', [CustomerController::class, 'updateReservation'])->name('customers.reservation.update');
 
@@ -237,8 +239,8 @@ Route::middleware(['auth', 'role:admin|manager|operator|user'])->group(function 
     });
 
     Route::prefix('/dashboard')->group(function () {
-        Route::get('/dashboard/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
-        Route::post('/dashboard/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
+        Route::get('/attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::post('/attendance', [AttendanceController::class, 'store'])->name('attendance.store');
         // FAQs
         Route::prefix('/faqs')->name('faqs.')->group(function () {
             Route::get('/', [FAQController::class, 'index'])->name('index');

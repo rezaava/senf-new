@@ -1,3 +1,4 @@
+
 @extends('dashboard.layout.master')
 
 @section('onvan')
@@ -67,6 +68,7 @@
                             <th>ساعت</th>
                             <th>مبلغ</th>
                             <th>وضعیت</th>
+                            <th>عملیات</th>
                         </tr>
                     </thead>
 
@@ -89,17 +91,13 @@
 
                                 <td>{{ $reservation->tracking_code }}</td>
 
-                                <td>
-                                    {{ $reservation->organ->name ?? '-' }}
-                                </td>
+                                <td>{{ $reservation->organ->name ?? '-' }}</td>
 
                                 <td style="min-width:180px;white-space:normal">
                                     {{ $reservation->organ->address ?? '-' }}
                                 </td>
 
-                                <td>
-                                    {{ $reservation->operator->name ?? '-' }}
-                                </td>
+                                <td>{{ $reservation->operator->name ?? '-' }}</td>
 
                                 <td style="min-width:150px;white-space:normal">
                                     {{ $servicesText ?: '-' }}
@@ -123,10 +121,20 @@
                                         {{ $status[0] }}
                                     </span>
                                 </td>
+
+                                <td>
+                                    <a href="{{ route('customers.reservations.show', [
+                                        'customer' => $customer->id,
+                                        'reservation' => $reservation->id,
+                                    ]) }}" class="btn btn-sm btn-outline-primary rounded-3 text-nowrap">
+                                        <i class="fa fa-eye ms-1"></i>
+                                        جزئیات / پیش‌فاکتور
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="10" class="text-muted py-4">
+                                <td colspan="11" class="text-muted py-4">
                                     هیچ نوبتی برای این مشتری ثبت نشده است.
                                 </td>
                             </tr>

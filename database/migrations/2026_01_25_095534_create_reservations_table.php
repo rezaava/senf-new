@@ -20,6 +20,7 @@ return new class extends Migration
             $table->unsignedBigInteger('organ_price')->default(0);
             $table->dateTime('start_at');
             $table->dateTime('end_at');
+            $table->dateTime('next_reminder_at')->nullable();
 
             $table->enum('status', [
                 'pending',

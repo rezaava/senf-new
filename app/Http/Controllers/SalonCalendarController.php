@@ -271,16 +271,13 @@ class SalonCalendarController extends Controller
     {
         $user = User::find($id);
 
-        if (! $user) {
+        if (!$user) {
             return response()->json(['found' => false]);
         }
-
-        $mobile = (string) $user->mobile;
-
         return response()->json([
             'found' => true,
             'name' => $user->name,
-            'mobile_masked' => strlen($mobile) >= 8 ? substr($mobile, 0, 4) . '***' . substr($mobile, -4) : '',
+            'mobile_masked' => $user->mobile,
         ]);
     }
 
@@ -316,7 +313,7 @@ class SalonCalendarController extends Controller
             ->where('id', $request->stylist_id)
             ->exists();
 
-        if (! $stylistBelongsToOrgan) {
+        if (!$stylistBelongsToOrgan) {
             return response()->json(['success' => false, 'message' => 'آرایشگر انتخاب‌شده متعلق به این سالن نیست'], 422);
         }
 
@@ -333,7 +330,7 @@ class SalonCalendarController extends Controller
         } else {
             $customer = User::where('mobile', $request->mobile)->first();
 
-            if (! $customer) {
+            if (!$customer) {
                 $customer = new User;
                 $customer->name = $request->name;
                 $customer->mobile = $request->mobile;
@@ -372,7 +369,7 @@ class SalonCalendarController extends Controller
     {
         $organ = User::find(Auth::id())->OrganManaging()->first();
 
-        abort_if(! $organ, 403, 'صنف معتبر نمی‌باشد');
+        abort_if(!$organ, 403, 'صنف معتبر نمی‌باشد');
 
         return $organ;
     }
@@ -400,6 +397,7 @@ class SalonCalendarController extends Controller
         $rules = [
             'start_at' => 'required|date',
             'end_at' => 'required|date|after:start_at',
+            'next_reminder_at' => 'nullable',
         ];
 
         if ($isOperator) {
@@ -412,6 +410,54 @@ class SalonCalendarController extends Controller
 
         $request->validate($rules);
 
+        // تبدیل تاریخ شمسی یادآور به میلادی
+        $nextReminderAt = null;
+        if ($request->filled('next_reminder_at')) {
+            try {
+                $inputDate = trim($request->next_reminder_at);
+
+                // تبدیل ارقام فارسی به انگلیسی
+                $inputDate = strtr($inputDate, [
+                    '۰' => '0',
+                    '۱' => '1',
+                    '۲' => '2',
+                    '۳' => '3',
+                    '۴' => '4',
+                    '۵' => '5',
+                    '۶' => '6',
+                    '۷' => '7',
+                    '۸' => '8',
+                    '۹' => '9',
+                ]);
+
+                $parts = explode('/', $inputDate);
+
+                if (count($parts) !== 3) {
+                    throw new \InvalidArgumentException('Invalid date format');
+                }
+
+                [$year, $month, $day] = array_map('intval', $parts);
+
+                $nextReminderAt = \Morilog\Jalali\CalendarUtils::toGregorian(
+                    $year,
+                    $month,
+                    $day
+                );
+
+                $nextReminderAt = \Carbon\Carbon::create(
+                    $nextReminderAt[0],
+                    $nextReminderAt[1],
+                    $nextReminderAt[2]
+                )->startOfDay();
+
+            } catch (\Throwable $e) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'تاریخ یادآور معتبر نیست',
+                    'error' => $e->getMessage(),
+                ], 422);
+            }
+        }
         $start = Carbon::parse($request->start_at);
         $end = Carbon::parse($request->end_at);
 
@@ -434,12 +480,14 @@ class SalonCalendarController extends Controller
         }
 
         // بررسی تداخل زمانی برای آرایشگر انتخاب‌شده
-        if ($this->hasConflict(
-            $targetOperatorId,
-            $start,
-            $end,
-            $reservation->id
-        )) {
+        if (
+            $this->hasConflict(
+                $targetOperatorId,
+                $start,
+                $end,
+                $reservation->id
+            )
+        ) {
             return response()->json([
                 'success' => false,
                 'message' => 'این بازه برای آرایشگر انتخاب‌شده پر است یا در مرخصی قرار دارد',
@@ -448,6 +496,11 @@ class SalonCalendarController extends Controller
 
         $reservation->start_at = $start;
         $reservation->end_at = $end;
+
+        // ذخیره تاریخ یادآور
+        if ($request->has('next_reminder_at')) {
+            $reservation->next_reminder_at = $nextReminderAt;
+        }
 
         if (!$isOperator) {
             // تغییر آرایشگر نوبت توسط مدیر سالن
@@ -493,6 +546,7 @@ class SalonCalendarController extends Controller
             }
 
             $line->save();
+
         } else {
             // آرایشگر فقط مبلغ پیشنهادی خودش را تغییر می‌دهد
             $reservation->oprator_price = $request->oprator_price;
@@ -510,7 +564,7 @@ class SalonCalendarController extends Controller
         $organ = $this->currentOrgan();
         abort_if((int) $reservation->organ_id !== (int) $organ->id, 403);
 
-        if (! in_array($reservation->status, ['pending', 'paid'])) {
+        if (!in_array($reservation->status, ['pending', 'paid'])) {
             return response()->json(['success' => false, 'message' => 'این نوبت قبلاً لغو یا تکمیل شده است'], 422);
         }
 

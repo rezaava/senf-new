@@ -67,7 +67,31 @@ class CustomerController extends Controller
             'reservations'
         ));
     }
+    public function reservationDetailsP(User $customer, Reservation $reservation)
+    {
+        $user = Auth::user();
 
+        $this->checkReservationAccess($user);
+
+        $reservation = Reservation::with([
+            'costumer',
+            'operator',
+            'organ',
+            'services.organService.service',
+            'financial',
+        ])
+            ->where('id', $reservation->id)
+            ->where('user_id', $customer->id)
+            ->where(function ($query) use ($user) {
+                $this->applyReservationAccess($query, $user);
+            })
+            ->firstOrFail();
+
+        return view('dashboard.customers.reservation-details', compact(
+            'customer',
+            'reservation'
+        ));
+    }
 
     private function checkReservationAccess($user)
     {

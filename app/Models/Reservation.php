@@ -25,6 +25,7 @@ class Reservation extends Model
     protected $casts = [
         'start_at' => 'datetime',
         'end_at' => 'datetime',
+        'next_reminder_at' => 'datetime',
     ];
     public function cart()
     {
