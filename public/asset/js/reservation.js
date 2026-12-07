@@ -374,7 +374,7 @@ function renderWeek(date) {
 // ===========================
 function loadTimeSlots() {
     if (!reservationState.date) {
-        $("#timeSlots").html('<p class="text-center text-muted">لطفاً ابتدا آرایشگر و تاریخ را انتخاب کنید.</p>');
+        $("#timeSlots").html('<p class="text-center text-muted">لطفاً ابتدا تاریخ را انتخاب کنید.</p>');
         return;
     }
 
@@ -407,27 +407,57 @@ function renderSlots(slots) {
     container.empty();
 
     if (!slots || slots.length === 0) {
-        container.html('<p class="text-muted text-center">آرایشگر در این روز نوبت‌دهی ندارد</p>');
+        container.html(
+            '<p class="text-muted text-center">در این روز زمان آزادی وجود ندارد</p>'
+        );
         return;
     }
 
     slots.forEach((slot) => {
-        const free = slot.is_available !== false; // اگر فیلد نبود (سرور قدیمی) خالی فرض می‌شود
+        const free = slot.is_available !== false;
+
+        let operatorsHtml = "";
+
+        // فقط وقتی کاربر گزینه «فرقی نمی‌کند» را انتخاب کرده
+        if (free && !reservationState.operator_id && Array.isArray(slot.operators)) {
+            const names = slot.operators
+                .map(operator => escapeHtml(operator.name))
+                .join("، ");
+
+            if (names) {
+                operatorsHtml = `
+                    <small class="text-muted d-block mt-1">
+                        آرایشگرهای آزاد: ${names}
+                    </small>
+                `;
+            }
+        }
 
         container.append(`
             <div class="time-slot ${free ? '' : 'full'}"
                  data-start="${slot.start_at}"
                  data-end="${slot.end_at}"
                  data-duration="${slot.duration_minutes}">
+
                 <div class="fw-bold">${slot.start} - ${slot.end}</div>
+
                 ${free
-                ? `<small class="text-muted">${slot.duration_minutes} دقیقه</small>`
-                : `<small class="slot-full-label">پر است · ارسال درخواست</small>`}
+                    ? `
+                        <small class="text-muted">
+                            ${slot.duration_minutes} دقیقه
+                        </small>
+                        ${operatorsHtml}
+                    `
+                    : `
+                        <small class="slot-full-label">
+                            پر است · ارسال درخواست
+                        </small>
+                    `
+                }
             </div>
         `);
     });
 }
-
 function fillSummary() {
     if (reservationState.date) {
         const dateObj = new Date(reservationState.date + "T00:00:00");
@@ -632,7 +662,7 @@ $("#nextMonth").click(function () { goToMonth(1); });
 // ===========================
 $("#nextStep").click(function () {
     if (currentStep === 1) {
-        if (!reservationState.operator_id || !reservationState.date || !reservationState.slot) {
+        if (!reservationState.date || !reservationState.slot) {
             alert("لطفاً آرایشگر، تاریخ و زمان را کامل انتخاب کنید.");
             return;
         }
@@ -703,7 +733,12 @@ $("#confirmReserve").click(function () {
 
     const formData = new FormData();
 
-    formData.append("operator_id", reservationState.operator_id);
+    if (
+        reservationState.operator_id &&
+        reservationState.operator_id !== "null"
+    ) {
+        formData.append("operator_id", reservationState.operator_id);
+    }
     formData.append("organ_service_id", reservationState.organ_service_id);   // ⬅️ تغییر کرد
     formData.append("date", reservationState.date);
     formData.append("start_at", reservationState.slot.start_at);

@@ -44,26 +44,44 @@ class AvailableSlotController extends Controller
             ->when($request->filled('operator_id'), function ($query) use ($request) {
                 $query->where('id', $request->operator_id);
             })
-            ->get(['id']);
+            ->get(['id', 'name']);
 
         $allSlots = $operators->map(function ($operator) use ($date, $durationMinutes) {
-            return $this->slotService->forOperator(
+            $slots = $this->slotService->forOperator(
                 operatorId: $operator->id,
                 date: $date->copy(),
                 durationMinutes: $durationMinutes,
             );
+
+            return collect($slots)->map(function ($slot) use ($operator) {
+                $slot['operator'] = [
+                    'id' => $operator->id,
+                    'name' => $operator->name,
+                ];
+
+                return $slot;
+            });
         })->flatten(1);
 
         $slots = $allSlots
             ->groupBy('start_at')
             ->map(function ($operatorSlots) {
-                $availableSlot = $operatorSlots->firstWhere('is_available', true);
+                $availableSlots = $operatorSlots->where('is_available', true);
 
-                if (!$availableSlot) {
+                if ($availableSlots->isEmpty()) {
                     return null;
                 }
 
-                return $availableSlot;
+                $slot = $availableSlots->first();
+
+                $slot['operators'] = $availableSlots
+                    ->pluck('operator')
+                    ->unique('id')
+                    ->values();
+
+                unset($slot['operator']);
+
+                return $slot;
             })
             ->filter()
             ->values();
