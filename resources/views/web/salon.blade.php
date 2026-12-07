@@ -460,6 +460,37 @@
             background-color: rgba(255, 255, 255, .2);
             border-radius: 50%;
         }
+
+        .discount-card {
+            border: 1px dashed #d9b5ca;
+            background: linear-gradient(135deg, #fff8fc, #fff);
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+        }
+
+        .discount-code {
+            direction: ltr;
+            display: inline-block;
+            background: #6d3358;
+            color: #fff;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-size: 15px;
+        }
+
+        .discount-value {
+            color: #6d3358;
+            font-weight: 800;
+            font-size: 17px;
+        }
+
+        .discount-info {
+            color: #888;
+            font-size: 12px;
+        }
     </style>
 @endsection
 
@@ -483,8 +514,7 @@
                 @if ($salonPhotos->count() > 0)
                     @foreach ($salonPhotos as $photo)
                         <div class="swiper-slide">
-                            <img src="{{ asset($photo->path) }}" alt="{{ $salon->name }}"
-                                class="w-100 h-100 object-fit-cover">
+                            <img src="{{ asset($photo->path) }}" alt="{{ $salon->name }}" class="w-100 h-100 object-fit-cover">
                         </div>
                     @endforeach
                 @else
@@ -559,6 +589,51 @@
             </a>
         </div>
 
+        {{-- کدهای تخفیف --}}
+        @if($discountCodes->isNotEmpty())
+            <div class="card shadow-sm p-3 rounded-4 mb-4">
+                <div class="sec-head">
+                    <h6>کدهای تخفیف فعال</h6>
+                </div>
+
+                <p class="text-muted small mb-3">
+                    از کدهای زیر برای دریافت تخفیف استفاده کنید.
+                </p>
+
+                @foreach($discountCodes as $discount)
+                    <div class="discount-card">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                            <span class="discount-code">
+                                {{ $discount->code }}
+                            </span>
+
+                            <span class="discount-value">
+                                @if($discount->type === 'percent')
+                                    {{ number_format($discount->value) }}٪ تخفیف
+                                @else
+                                    {{ number_format($discount->value) }} تومان تخفیف
+                                @endif
+                            </span>
+                        </div>
+
+                        <div class="discount-info d-flex justify-content-between flex-wrap gap-2">
+                            <span>
+                                <i class="bi bi-calendar-check"></i>
+                                تا {{ Jdate($discount->expires_at)->format('Y/m/d') }}
+                            </span>
+
+                            @if($discount->usage_limit)
+                                <span>
+                                    <i class="bi bi-ticket-perforated"></i>
+                                    ظرفیت باقی‌مانده:
+                                    {{ max(0, $discount->usage_limit - $discount->usage_count) }}
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        @endif
         {{-- درباره سالن --}}
         <div class="card shadow-sm p-3 rounded-4 mb-4">
             <div class="sec-head">
@@ -624,8 +699,7 @@
                                 </span>
                             @else
                                 <img src="{{ asset($item->path) }}"
-                                    alt="{{ $isServiceImage ? $item->service_name : $item->title ?? 'تصویر سالن' }}"
-                                    loading="lazy">
+                                    alt="{{ $isServiceImage ? $item->service_name : $item->title ?? 'تصویر سالن' }}" loading="lazy">
 
                                 @if ($isServiceImage)
                                     <span class="service-image-label">
@@ -721,7 +795,8 @@
                         <div class="p-0 mb-4" dir="rtl">
                             <div class="mb-3 mt-3">
                                 <div class="autocomplete" id="autocompleteBoxdescription">
-                                    <textarea id="searchInputdescription" name="description" rows="4" oninput="nameinput('description')"></textarea>
+                                    <textarea id="searchInputdescription" name="description" rows="4"
+                                        oninput="nameinput('description')"></textarea>
                                     <label for="searchInputdescription" style="top: 10px;">متن دیدگاه</label>
                                     <span class="clear-btn" id="clearBtn_description" onclick="clearInput('description')"
                                         style="top: 23px;">×</span>
@@ -829,7 +904,7 @@
         );
 
         document.querySelectorAll('.header-filter-buttons .filter-btn').forEach(btn => {
-            btn.addEventListener('click', function() {
+            btn.addEventListener('click', function () {
                 document.querySelectorAll('.header-filter-buttons .filter-btn')
                     .forEach(b => b.classList.remove('active'));
 
@@ -841,7 +916,7 @@
             });
         });
 
-        headerSwiper.on('slideChange', function() {
+        headerSwiper.on('slideChange', function () {
             document.querySelectorAll('.header-filter-buttons .filter-btn')
                 .forEach(b => b.classList.remove('active'));
 
@@ -855,7 +930,7 @@
 
     {{-- نمایش تمام صفحه تصاویر اسلایدر هدر --}}
     <script>
-        (function() {
+        (function () {
             const modalEl = document.getElementById('headerImageModal');
             const stage = document.getElementById('headerImageStage');
             const counter = document.getElementById('headerImageCounter');
@@ -898,7 +973,7 @@
             }
 
             document.querySelectorAll('.headerSwiper .swiper-slide img').forEach(img => {
-                img.addEventListener('click', function() {
+                img.addEventListener('click', function () {
                     collectImages();
 
                     const clickedIndex = images.indexOf(this);
@@ -910,15 +985,15 @@
                 });
             });
 
-            document.getElementById('headerImagePrev').addEventListener('click', function() {
+            document.getElementById('headerImagePrev').addEventListener('click', function () {
                 showImage(currentIndex - 1);
             });
 
-            document.getElementById('headerImageNext').addEventListener('click', function() {
+            document.getElementById('headerImageNext').addEventListener('click', function () {
                 showImage(currentIndex + 1);
             });
 
-            document.addEventListener('keydown', function(e) {
+            document.addEventListener('keydown', function (e) {
                 if (!modalEl.classList.contains('show')) return;
 
                 if (e.key === 'ArrowLeft') {
@@ -932,14 +1007,14 @@
                 }
             });
 
-            stage.addEventListener('touchstart', function(e) {
+            stage.addEventListener('touchstart', function (e) {
                 startX = e.changedTouches[0].clientX;
                 startY = e.changedTouches[0].clientY;
             }, {
                 passive: true
             });
 
-            stage.addEventListener('touchend', function(e) {
+            stage.addEventListener('touchend', function (e) {
                 if (startX === null) return;
 
                 const dx = e.changedTouches[0].clientX - startX;
@@ -959,7 +1034,7 @@
                 passive: true
             });
 
-            modalEl.addEventListener('hidden.bs.modal', function() {
+            modalEl.addEventListener('hidden.bs.modal', function () {
                 stage.replaceChildren();
             });
         })();
@@ -967,7 +1042,7 @@
 
     {{-- گالری سالن: فیلتر، نمایش بیشتر و نمایش تمام صفحه --}}
     <script>
-        (function() {
+        (function () {
             const items = Array.from(document.querySelectorAll('#mediaGrid .media-item'));
             if (!items.length) return;
 
@@ -1002,7 +1077,7 @@
             render();
 
             document.querySelectorAll('.media-filter-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
+                btn.addEventListener('click', function () {
                     document.querySelectorAll('.media-filter-btn')
                         .forEach(b => b.classList.remove('active'));
 
@@ -1013,7 +1088,7 @@
                 });
             });
 
-            moreBtn.addEventListener('click', function() {
+            moreBtn.addEventListener('click', function () {
                 limit += PAGE_SIZE;
                 render();
             });
@@ -1057,7 +1132,7 @@
             }
 
             items.forEach(el => {
-                el.addEventListener('click', function() {
+                el.addEventListener('click', function () {
                     const clickedIndex = matched.indexOf(el);
                     if (clickedIndex === -1) return;
 
@@ -1066,24 +1141,24 @@
                 });
             });
 
-            document.getElementById('mediaPrev').addEventListener('click', function() {
+            document.getElementById('mediaPrev').addEventListener('click', function () {
                 show(index - 1);
             });
 
-            document.getElementById('mediaNext').addEventListener('click', function() {
+            document.getElementById('mediaNext').addEventListener('click', function () {
                 show(index + 1);
             });
 
-            modalEl.addEventListener('show.bs.modal', function() {
+            modalEl.addEventListener('show.bs.modal', function () {
                 document.body.classList.add('media-modal-open');
             });
 
-            modalEl.addEventListener('hidden.bs.modal', function() {
+            modalEl.addEventListener('hidden.bs.modal', function () {
                 stage.innerHTML = '';
                 document.body.classList.remove('media-modal-open');
             });
 
-            document.addEventListener('keydown', function(e) {
+            document.addEventListener('keydown', function (e) {
                 if (!modalEl.classList.contains('show')) return;
 
                 if (e.key === 'ArrowLeft') {
@@ -1100,14 +1175,14 @@
             let startX = null;
             let startY = null;
 
-            stage.addEventListener('touchstart', function(e) {
+            stage.addEventListener('touchstart', function (e) {
                 startX = e.changedTouches[0].clientX;
                 startY = e.changedTouches[0].clientY;
             }, {
                 passive: true
             });
 
-            stage.addEventListener('touchend', function(e) {
+            stage.addEventListener('touchend', function (e) {
                 if (startX === null || e.target.tagName === 'VIDEO') {
                     startX = null;
                     startY = null;
@@ -1160,11 +1235,11 @@
 
         let selectedRating = 0;
 
-        $(document).on("click", ".star", function() {
+        $(document).on("click", ".star", function () {
             selectedRating = $(this).data("value");
             $("#ratingValue").val(selectedRating);
 
-            $(".star").each(function() {
+            $(".star").each(function () {
                 $(this).toggleClass(
                     "active",
                     $(this).data("value") <= selectedRating
@@ -1172,7 +1247,7 @@
             });
         });
 
-        $("#submitComment").on("click", function() {
+        $("#submitComment").on("click", function () {
             const text = $("#searchInputdescription").val().trim();
             const score = $("#ratingValue").val();
 
@@ -1211,8 +1286,8 @@
                     score: score,
                     commentable_type: "App\\Models\\Organ",
                     commentable_id: {{ $salon->id }}
-                },
-                success: function() {
+                        },
+                success: function () {
                     Swal.fire({
                         title: "موفق",
                         text: "دیدگاه شما با موفقیت ثبت شد و پس از تایید نمایش داده میشود.",
@@ -1228,7 +1303,7 @@
                     $("#ratingValue").val(0);
                     $(".star").removeClass("active");
                 },
-                error: function() {
+                error: function () {
                     Swal.fire({
                         title: "خطا",
                         text: "مشکلی در ارسال دیدگاه رخ داد.",
@@ -1243,7 +1318,7 @@
         });
     </script>
     <script>
-        (function() {
+        (function () {
             const modalEl = document.getElementById('profileImageModal');
             const fullImage = document.getElementById('profileImageFull');
 
@@ -1251,7 +1326,7 @@
 
             const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
 
-            document.addEventListener('click', function(e) {
+            document.addEventListener('click', function (e) {
                 const image = e.target.closest('.profile-avatar, .comment-avatar');
 
                 if (!image) return;
@@ -1262,7 +1337,7 @@
                 modal.show();
             });
 
-            modalEl.addEventListener('hidden.bs.modal', function() {
+            modalEl.addEventListener('hidden.bs.modal', function () {
                 fullImage.src = '';
             });
         })();

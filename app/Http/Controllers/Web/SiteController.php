@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\City;
+use App\Models\DiscountCode;
 use App\Models\Gallery;
 use App\Models\Organ;
 use App\Models\OrganService;
@@ -172,6 +173,20 @@ class SiteController extends Controller
             ->latest()
             ->get();
 
+        $now = now();
+
+        $discountCodes = DiscountCode::where('is_active', true)
+            ->where('starts_at', '<=', $now)
+            ->where('expires_at', '>=', $now)
+            ->where(function ($query) {
+                $query->whereNull('usage_limit')
+                    ->orWhereColumn('usage_count', '<', 'usage_limit');
+            })
+            ->whereNull('operator_id')
+            ->where('organ_id', $salon->id)
+            ->latest()
+            ->get();
+
         return view('web.salon', compact(
             'salon',
             'salonPhotos',
@@ -180,7 +195,8 @@ class SiteController extends Controller
             'galleryItems',
             'services',
             'stats',
-            'comments'
+            'comments',
+            'discountCodes'
         ));
     }
 
@@ -326,13 +342,13 @@ class SiteController extends Controller
         $response = Http::withHeaders([
             'User-Agent' => 'YourAppName',
         ])->get($url, [
-            'format' => 'json',
-            'lat' => $lat,
-            'lon' => $lng,
-            'accept-language' => 'fa',
-        ]);
+                    'format' => 'json',
+                    'lat' => $lat,
+                    'lon' => $lng,
+                    'accept-language' => 'fa',
+                ]);
 
-        if (! $response->successful()) {
+        if (!$response->successful()) {
             return null;
         }
 
@@ -344,11 +360,11 @@ class SiteController extends Controller
             ?? $address['state']
             ?? null;
 
-        if (! $rawCity) {
+        if (!$rawCity) {
             return null;
         }
 
-        if (! City::where('title', $rawCity)->first()) {
+        if (!City::where('title', $rawCity)->first()) {
             return null;
         }
 
