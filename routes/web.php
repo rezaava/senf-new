@@ -125,7 +125,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/salon/{salon}', [SiteController::class, 'salon'])->name('salon');
     Route::get('/salon/{salon}/services', [SiteController::class, 'salonServices'])->name('salon.services');
     Route::get('/service/{organService}', [SiteController::class, 'service'])->name('service');
-    Route::post('/slot-requests', [SlotRequestController::class, 'stowre'])->middleware(['auth', 'throttle:10,1']);
+    Route::post('/slot-requests', [SlotRequestController::class, 'store'])->middleware(['auth', 'throttle:10,1']);
     Route::get('/dashboard/slot-requests', [SlotRequestController::class, 'index'])
         ->name('slot-requests.index');
 
@@ -165,6 +165,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/reservations/store', [ReservationController::class, 'store']);
     Route::get('/api/reservations/available-slots', [AvailableSlotController::class, 'index']);
     Route::get('/api/operators/{operator}/available-days', [AvailableSlotController::class, 'days']);
+    Route::get('/api/available-days', [AvailableSlotController::class, 'days']);
     Route::get('/api/operators', [AvailableSlotController::class, 'operators']);
 
     // favorites =====================================================================================================================

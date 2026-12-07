@@ -206,17 +206,36 @@ function renderStylists(stylists) {
     container.empty();
 
     if (!stylists || stylists.length === 0) {
-        container.html('<li class="splide__slide text-center text-muted">اپراتوری وجود ندارد</li>');
-        $("#weekContainer").addClass("d-none");
-        $("#daySlider").empty();
-        $("#timeSlots").html('<p class="text-muted text-center w-100">اپراتوری وجود ندارد</p>');
+        container.html(
+            '<li class="splide__slide text-center text-muted">اپراتوری وجود ندارد</li>'
+        );
+
         $("#nextStep").prop("disabled", true);
         return;
     }
 
     $("#nextStep").prop("disabled", false);
 
-    stylists.forEach((stylist) => {
+    // گزینه انتخاب خودکار
+    container.append(`
+        <li class="splide__slide">
+            <a href="#" class="text-decoration-none text-reset select-stylist automatic-stylist"
+               data-id=""
+               data-name="فرقی نمی‌کند">
+                <div class="d-inline-block">
+                    <div class="service-card stylist-card">
+                        <div class="service-icon">
+                            <i class="fas fa-random fa-2x"></i>
+                        </div>
+                        فرقی نمی‌کند
+                    </div>
+                </div>
+            </a>
+        </li>
+    `);
+
+    // آرایشگرها
+    stylists.forEach(stylist => {
         container.append(`
             <li class="splide__slide">
                 <a href="#" class="text-decoration-none text-reset select-stylist"
@@ -227,9 +246,9 @@ function renderStylists(stylists) {
                             <div class="service-icon">
                                 <img src="${stylist.profile_image || '/files/no-image.png'}"
                                      alt="${escapeHtml(stylist.name)}">
-                            </div>
-                            ${escapeHtml(stylist.name)}
                         </div>
+                        ${escapeHtml(stylist.name)}
+                    </div>
                     </div>
                 </a>
             </li>
@@ -261,34 +280,41 @@ function renderStylists(stylists) {
 // ===========================
 // 📌 دریافت روزهای قابل رزرو
 // ===========================
-function loadAvailableDays(stylistId, organServiceId) {
+function loadAvailableDays(stylistId = null, organServiceId) {
     $("#daysLoader").removeClass("d-none");
     $("#daySlider").empty();
+
     const fromDate = formatLocalDate(currentDate);
+
     $.ajax({
-        url: `/api/operators/${stylistId}/available-days`,
+        url: "/api/available-days",
         method: "GET",
         data: {
-            operator_id: reservationState.operator_id,
-            organ_service_id: organServiceId,   // ⬅️ تغییر کرد
+            operator_id: stylistId,
+            organ_service_id: organServiceId,
             from: fromDate,
         },
         success: function (response) {
             const days = response.data.days;
+
             dayStatusMap = {};
 
             if (Array.isArray(days)) {
-                days.forEach(d => { dayStatusMap[d.date] = d.status; });
-            } else {
-                // سازگاری با پاسخ قدیمی سرور
-                (response.data.available_dates || []).forEach(d => { dayStatusMap[d] = 'available'; });
+                days.forEach(d => {
+                    dayStatusMap[d.date] = d.status;
+                });
             }
 
             renderWeek(currentDate);
             $("#weekContainer").removeClass("d-none");
         },
         error: function (error) {
-            console.error("خطا در دریافت روزهای قابل رزرو:", error.status, error.responseText);
+            console.error(
+                "خطا در دریافت روزهای قابل رزرو:",
+                error.status,
+                error.responseText
+            );
+
             dayStatusMap = {};
             renderWeek(currentDate);
         },
@@ -347,7 +373,7 @@ function renderWeek(date) {
 // 📌 دریافت زمان‌های قابل رزرو
 // ===========================
 function loadTimeSlots() {
-    if (!reservationState.date || !reservationState.operator_id) {
+    if (!reservationState.date) {
         $("#timeSlots").html('<p class="text-center text-muted">لطفاً ابتدا آرایشگر و تاریخ را انتخاب کنید.</p>');
         return;
     }
@@ -445,19 +471,31 @@ function fillSummary() {
 $(document).on("click", ".select-stylist", function (e) {
     e.preventDefault();
 
-    const stylistId = $(this).data("id");
+    const stylistId = $(this).data("id") || null;
     const stylistName = $(this).data("name");
 
     reservationState.operator_id = stylistId;
     reservationState.operator_name = stylistName;
 
+    reservationState.date = null;
+    reservationState.slot = null;
+
     $(".stylist-card").removeClass("selected");
     $(this).find(".stylist-card").addClass("selected");
 
-    loadAvailableDays(stylistId, reservationState.organ_service_id);   // ⬅️ تغییر کرد
-
     $("#finalStaff").text(stylistName);
     $("#finalService").text(service_name);
+    $("#finalDate").text("");
+    $("#finalTime").text("");
+
+    $("#timeSlots").html(
+        '<p class="text-muted text-center">لطفاً روز مورد نظر را انتخاب کنید.</p>'
+    );
+
+    loadAvailableDays(
+        reservationState.operator_id,
+        reservationState.organ_service_id
+    );
 });
 
 $(document).on("click", ".day-item:not(.disabled)", function () {
@@ -550,20 +588,20 @@ $(document).on("click", ".time-slot.full", function () {
 
 $("#prevWeek").click(function () {
     currentDate.setDate(currentDate.getDate() - 7);
-    if (reservationState.operator_id) {
-        loadAvailableDays(reservationState.operator_id, reservationState.organ_service_id);
-    } else {
-        renderWeek(currentDate);
-    }
+
+    loadAvailableDays(
+        reservationState.operator_id,
+        reservationState.organ_service_id
+    );
 });
 
 $("#nextWeek").click(function () {
     currentDate.setDate(currentDate.getDate() + 7);
-    if (reservationState.operator_id) {
-        loadAvailableDays(reservationState.operator_id, reservationState.organ_service_id);
-    } else {
-        renderWeek(currentDate);
-    }
+
+    loadAvailableDays(
+        reservationState.operator_id,
+        reservationState.organ_service_id
+    );
 });
 
 function goToMonth(offset) {
@@ -577,7 +615,10 @@ function goToMonth(offset) {
     currentDate = toGregorianDate(jy, jm, 1);
 
     if (reservationState.operator_id) {
-        loadAvailableDays(reservationState.operator_id, reservationState.organ_service_id);
+        loadAvailableDays(
+            reservationState.operator_id,
+            reservationState.organ_service_id
+        );
     } else {
         renderWeek(currentDate);
     }
@@ -741,7 +782,9 @@ function resetForm() {
         $("#uploadArea p").text("فرمت‌های مجاز: JPG, PNG (حداکثر 5MB)");
 
         currentDate = new Date();
-        renderWeek(currentDate);
+
+        loadStylists(reservationState.organ_service_id);
+        loadAvailableDays(null, reservationState.organ_service_id);
         $("#timeSlots").html('<p class="text-muted text-center">لطفاً روز مورد نظر را انتخاب کنید.</p>');
     }, 500);
 }
@@ -750,14 +793,22 @@ function resetForm() {
 // 📌 رویدادهای مودال
 // ===========================
 $("#reservationModal").on("shown.bs.modal", function () {
-    if (reservationState.organ_service_id) {
-        loadStylists(reservationState.organ_service_id);   // ⬅️ تغییر کرد
-    } else {
-        loadStylists();
-    }
-
     currentDate = new Date();
-    renderWeek(currentDate);
+
+    reservationState.operator_id = null;
+    reservationState.operator_name = null;
+    reservationState.date = null;
+    reservationState.slot = null;
+
+    loadStylists(reservationState.organ_service_id);
+
+    // نمایش روزهای آزاد همه آرایشگرها
+    loadAvailableDays(null, reservationState.organ_service_id);
+
+    $("#finalStaff").text("فرقی نمی‌کند");
+    $("#finalDate").text("");
+    $("#finalTime").text("");
+
     $("#nextStep").prop("disabled", false);
 });
 
@@ -766,4 +817,3 @@ $("#reservationModal").on("hidden.bs.modal", function () {
 });
 
 $(document).ready(function () { });
-
