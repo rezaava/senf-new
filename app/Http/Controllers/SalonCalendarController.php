@@ -378,12 +378,12 @@ class SalonCalendarController extends Controller
     {
         $organ = $this->currentOrgan();
 
-        if ((int) $reservation->organ_id !== (int) $organ->id) {
-            return response()->json([
-                'success' => false,
-                'message' => 'شما اجازه ویرایش این نوبت را ندارید',
-            ], 403);
-        }
+        // if ((int) $reservation->organ_id !== (int) $organ->id) {
+        //     return response()->json([
+        //         'success' => false,
+        //         'message' => 'شما اجازه ویرایش این نوبت را ندارید',
+        //     ], 403);
+        // }
 
         if (!in_array($reservation->status, ['pending', 'paid'])) {
             return response()->json([

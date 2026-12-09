@@ -4,6 +4,12 @@
     <script src="{{ asset('asset/js/notification.js') }}"></script>
 
     <style>
+.special-offer img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+}
         .card-img-top-organ {
             width: 270px;
   height: 270px;

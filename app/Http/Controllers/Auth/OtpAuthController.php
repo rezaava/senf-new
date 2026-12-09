@@ -486,39 +486,20 @@ class OtpAuthController extends Controller
      */
     protected function getRedirectUrl(User $user, $role = null, $salonId = null)
     {
-        $selectedRole = $role ?: session('selected_role', 'user');
-
         // اگر نام یا تاریخ تولد تکمیل نشده باشد
         if (empty($user->name) || empty($user->birthDate)) {
             return route('profile');
         }
+        if (
+            $user->hasRole('admin') ||
+            $user->hasRole('manager') ||
+            $user->hasRole('operator')
+        ) {
+            return url('/dashboard');
+        }
 
-        // اگر اطلاعات پروفایل کامل باشد
         return url('/');
-
-        // if ($user->hasRole('admin')) {
-        //     return route('profile');
-        // }
-        // switch ($selectedRole) {
-        //     case 'operator':
-        //         $salonId = $salonId ?: session('selected_salon_id');
-
-        //         // TODO: برگرداندن URL پنل آرایشگر
-        //         return route('profile', ['salon' => $salonId]);
-
-        //     case 'manager':
-        //         // TODO: برگرداندن URL پنل مدیریت سالن
-        //         return route('index');
-        //     case 'admin':
-        //         // TODO: برگرداندن URL پنل مدیریت سالن
-        //         return route('profile');
-
-        //     case 'user':
-        //     default:
-        //         return route('profile');
-        // }
     }
-
     /**
      * تکمیل ثبت نام (برای سازگاری با کد قدیمی - اختیاری)
      */
