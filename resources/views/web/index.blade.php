@@ -4,6 +4,13 @@
     <script src="{{ asset('asset/js/notification.js') }}"></script>
 
     <style>
+        .card-img-top-organ {
+            width: 270px;
+  height: 270px;
+        }
+        .organ-card {
+            width: 270px;
+        }
         .overlay {
             position: absolute;
             top: 0;
@@ -46,6 +53,118 @@
                 opacity: 0.6;
             }
         }
+
+
+/* ==============================
+   Top Operators & Suggested Salons
+============================== */
+
+#tops-slider,
+#product-slider {
+    width: 100%;
+    direction: rtl;
+    overflow: hidden;
+}
+
+#tops-slider .splide__track,
+#product-slider .splide__track {
+    overflow: hidden;
+}
+
+#tops-slider .splide__slide,
+#product-slider .splide__slide {
+    height: auto;
+    box-sizing: border-box;
+}
+
+#tops-slider .card,
+#product-slider .organ-card {
+    width: 100%;
+    height: 100%;
+    border: 1px solid #eeeeee;
+    border-radius: 16px !important;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    transition: transform 0.2s ease;
+}
+
+#tops-slider .card-img-top {
+    width: 100%;
+    height: 165px;
+    object-fit: cover;
+    border-radius: 0 !important;
+}
+
+#product-slider .card-img-top-organ {
+    width: 100%;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 0 !important;
+}
+
+#tops-slider .card-body,
+#product-slider .card-body {
+    padding: 12px;
+}
+
+#tops-slider .card-body h6,
+#product-slider .card-body h6 {
+    font-size: 14px;
+    font-weight: 700;
+    color: #333;
+    line-height: 1.8;
+}
+
+#product-slider .card-body {
+    min-height: 115px;
+}
+
+#product-slider .card-body > div:last-child {
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+#product-slider .tag {
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+/* موبایل */
+@media (max-width: 576px) {
+    #tops-slider .card-img-top {
+        height: 145px;
+    }
+
+    #product-slider .card-img-top-organ {
+        height: 165px;
+    }
+
+    #tops-slider .card-body,
+    #product-slider .card-body {
+        padding: 10px;
+    }
+
+    #tops-slider .card-body h6,
+    #product-slider .card-body h6 {
+        font-size: 12px;
+    }
+
+    #product-slider .card-body {
+        min-height: 110px;
+    }
+}
+.splide__list {
+    touch-action: pan-y;
+    will-change: transform;
+}
+
+.splide__track {
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
     </style>
 @endsection
 @section('content')
@@ -181,8 +300,8 @@
                             <li class="splide__slide">
                                 <a href="{{ route('salon', ['salon' => $organ]) }}"
                                     class="text-reset text-decoration-none">
-                                    <div class="card rounded-4 w-100">
-                                        <img class="card-img-top" src="{{ asset($organ->image ?? 'files/no-image.png') }}"
+                                    <div class="card rounded-4 organ-card ">
+                                        <img class="card-img-top card-img-top-organ" src="{{ asset($organ->image ?? 'files/no-image.png') }}"
                                             alt="Card image">
                                         <div class="card-body">
                                             <div class="d-flex justify-content-between align-items-center mb-2">
@@ -319,51 +438,37 @@
             });
             splide.mount();
         });
+const sliderOptions = {
+    type: 'slide',
+    drag: 'free',
+    snap: false,
 
-        new Splide('#tops-slider', {
-            perPage: 2,
-            gap: '1rem',
-            arrows: false,
-            pagination: false,
-            drag: true,
-            direction: 'rtl',
-            padding: {
-                left: '8rem',
-                right: '0'
-            },
-            breakpoints: {
-                768: {
-                    perPage: 2,
-                },
-                480: {
-                    perPage: 2,
-                    padding: {
-                        left: '2rem',
-                        right: '0'
-                    },
-                }
-            }
-        }).mount();
-        new Splide('#product-slider', {
-            perPage: 1,
-            gap: '1rem',
-            arrows: false,
-            pagination: false,
-            drag: true,
-            direction: 'rtl',
-            padding: {
-                left: '8rem',
-                right: '0'
-            },
-            breakpoints: {
-                768: {
-                    perPage: 2.2,
-                },
-                480: {
-                    perPage: 1,
-                }
-            }
-        }).mount();
+    arrows: false,
+    pagination: false,
+    direction: 'rtl',
+
+    dragMinThreshold: {
+        mouse: 0,
+        touch: 5
+    },
+
+    easingFunc: t => 1 - Math.pow(1 - t, 3),
+
+    waitForTransition: false,
+    rewind: false
+};
+
+new Splide('#tops-slider', {
+    ...sliderOptions,
+    fixedWidth: '42%',
+    gap: '10px'
+}).mount();
+
+new Splide('#product-slider', {
+    ...sliderOptions,
+    fixedWidth: '42%',
+    gap: '10px'
+}).mount();
     </script>
     {{-- انتخاب شهر --}}
     <script>

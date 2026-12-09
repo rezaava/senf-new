@@ -370,7 +370,7 @@
                                 @foreach (Auth::user()->reservations()->get() as $reservation)
                                     <tr>
                                         <td>{{ Jdate($reservation->start_at)->format('%B %d، %Y H:i') }}</td>
-                                        <td>{{ $reservation->operator->name }}</td>
+                                        <td>{{ $reservation->operator->name ?? 'نامشخص' }}</td>
                                         <td>{{ $reservation->services()->first()?->organService?->service?->name ?? '-' }}
                                         </td>
                                         <td>

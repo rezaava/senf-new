@@ -100,7 +100,7 @@
                                     </div>
 
                                     <div class="stylist-name">
-                                        {{ $reservation->operator->name }}
+                                        {{ $reservation->operator->name ?? 'نامشخص' }}
                                     </div>
                                 </div>
 
