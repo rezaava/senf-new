@@ -20,7 +20,6 @@
                             <th>نام آرایشگر</th>
                             <th>عنوان درخواست</th>
                             <th>تاریخ ثبت</th>
-                            <th>وضعیت</th>
                             <th>عملیات</th>
                         </tr>
                     </thead>
@@ -41,12 +40,6 @@
                                 </td>
 
                                 <td>
-                                    <span class="badge bg-success">
-                                        مجاز به ادامه
-                                    </span>
-                                </td>
-
-                                <td>
                                     <a href="{{ route('manager.independent-operators.show', $item->id) }}"
                                         class="btn btn-sm btn-primary">
                                         <i class="fa-solid fa-eye ms-1"></i>
@@ -64,11 +57,6 @@
                     </tbody>
                 </table>
             </div>
-
-            <div class="mt-3">
-                {{ $requests->links() }}
-            </div>
-
         </div>
     </div>
 

@@ -1,4 +1,4 @@
-w@extends('dashboard.layout.master')
+@extends('dashboard.layout.master')
 
 @section('title', 'درخواست‌های مستقل آرایشگران')
 @section('onvan', 'درخواست‌های مستقل آرایشگران')

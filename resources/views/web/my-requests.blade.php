@@ -89,6 +89,12 @@
             <p class="text-muted mb-0">
                 مشاهده و مدیریت درخواست‌های همکاری ثبت‌شده
             </p>
+            <a href="{{ route('operator.organ-requests') }}"
+   class="btn request-btn"
+   style="background:#f8eeee;color:#9e6665;border:1px solid #e8cccc;">
+    <i class="bi bi-envelope-check me-1"></i>
+    دیدن جواب سالن‌ها
+</a>
         </div>
 
         <div class="d-flex align-items-center gap-2">

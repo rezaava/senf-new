@@ -9,6 +9,7 @@ use App\Http\Controllers\BannerController;
 use App\Http\Controllers\CalendarController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\DiscountCodeController;
+use App\Http\Controllers\Operator\OrganRequestController;
 use App\Http\Controllers\SalonEquipmentController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\CommentController;
@@ -283,7 +284,6 @@ Route::middleware(['auth', 'role:admin|manager|operator|user'])->group(function 
         });
         Route::get('/dashboard/independent-operators', [RequestController::class, 'independentOperators'])->name('request.independent-operators');
         Route::post('/dashboard/independent-operators/{id}/continue', [RequestController::class, 'continueIndependentOperator'])->whereNumber('id')->name('request.independent-operators.continue');
-        Route::get('/dashboard/independent-operators/{request}', [RequestController::class, 'showIndependentOperator'])->name('manager.independent-operators.show');
         // categories
         Route::prefix('/categories')->group(function () {
             Route::get('/', [CategoryController::class, 'list'])->name('category.list');
@@ -450,6 +450,15 @@ Route::middleware(['auth', 'role:manager'])->group(function () {
     Route::put('/dashboard/equipments/{id}', [SalonEquipmentController::class, 'update'])->whereNumber('id')->name('equipments.update');
     Route::delete('/dashboard/equipments/{id}', [SalonEquipmentController::class, 'destroy'])->whereNumber('id')->name('equipments.destroy');
     Route::get('/dashboard/independent-operators', [RequestController::class, 'availableIndependentOperators'])->name('manager.independent-operators');
+    Route::get(
+        '/dashboard/independent-operators/{request}',
+        [RequestController::class, 'showIndependentOperator']
+    )->name('manager.independent-operators.show');
+
+    Route::post(
+        '/dashboard/independent-operators/{id}/send',
+        [RequestController::class, 'sendRequest']
+    )->whereNumber('id')->name('manager.send-request');
 
 });
 
@@ -458,4 +467,18 @@ use App\Http\Controllers\SiteSettingController;
 Route::middleware(['auth', 'role:admin'])->prefix('dashboard')->group(function () {
     Route::get('/site-setting', [SiteSettingController::class, 'index'])->name('site-setting.index');
     Route::put('/site-setting/{section}', [SiteSettingController::class, 'update'])->name('site-setting.update');
+});
+
+Route::middleware(['auth'])->name('operator.')->group(function () {
+
+    Route::get(
+        '/organ-requests',
+        [OrganRequestController::class, 'index']
+    )->name('organ-requests');
+
+    Route::post(
+        '/organ-requests/{id}/respond',
+        [OrganRequestController::class, 'respond']
+    )->whereNumber('id')->name('organ-requests.respond');
+
 });

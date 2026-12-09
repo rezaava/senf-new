@@ -6,21 +6,79 @@ use App\Models\Category;
 use App\Models\Contract;
 use App\Models\ContractTemplate;
 use App\Models\Organ;
+use App\Models\OrganUserRequest;
 use App\Models\Request as ModelsRequest;
 use App\Models\Service;
 use App\Models\User;
+use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class RequestController extends Controller
 {
+    /**
+     * ارسال درخواست همکاری از طرف مدیر سالن به آرایشگر
+     */
+    public function sendRequest($id)
+    {
+        $manager = Auth::user();
+
+        abort_unless($manager->organ_id, 403);
+
+        $independentRequest = ModelsRequest::where('id', $id)
+            ->where('organ_id', 0)
+            ->where('status', 3)
+            ->firstOrFail();
+
+        if (!$independentRequest->user_id) {
+            return back()->with('error', 'کاربر ثبت‌کننده درخواست مشخص نیست.');
+        }
+
+        $organRequest = DB::transaction(function () use ($manager, $independentRequest) {
+
+            $existingRequest = OrganUserRequest::where(
+                'source_request_id',
+                $independentRequest->id
+            )
+                ->where('organ_id', $manager->organ_id)
+                ->where('user_id', $independentRequest->user_id)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existingRequest) {
+                return null;
+            }
+
+            return OrganUserRequest::create([
+                'source_request_id' => $independentRequest->id,
+                'organ_id' => $manager->organ_id,
+                'user_id' => $independentRequest->user_id,
+                'manager_id' => $manager->id,
+                'manager_status' => 'approved',
+                'user_status' => 'pending',
+                'status' => 'pending_user',
+                'manager_responded_at' => now(),
+            ]);
+        });
+
+        if (!$organRequest) {
+            return back()->with(
+                'error',
+                'این درخواست قبلاً برای این آرایشگر ارسال شده است.'
+            );
+        }
+
+    return redirect()->route('manager.independent-operators')->with('success', 'درخواست همکاری برای کاربر ارسال شد.');
+    }
+
     public function availableIndependentOperators()
     {
         $requests = ModelsRequest::with('user')
             ->where('organ_id', 0)
             ->where('status', 3)
             ->latest()
-            ->paginate(20);
+            ->take(3)
+            ->get();
 
         return view('dashboard.request.available-independent-operators', compact('requests'));
     }
@@ -34,16 +92,31 @@ class RequestController extends Controller
 
         $request->load('user');
 
-        $details = $request->details ?? [];
+        $details = is_array($request->details)
+            ? $request->details
+            : (json_decode($request->details ?? '{}', true) ?: []);
 
-        $skills = Service::whereIn('id', $request->skills ?? [])
+        $skillIds = is_array($request->skills)
+            ? $request->skills
+            : (json_decode($request->skills ?? '[]', true) ?: []);
+
+        $skills = Service::whereIn('id', $skillIds)
             ->pluck('name');
 
-        return view('dashboard.request.independent-operator-details', compact(
-            'request',
-            'details',
-            'skills'
-        ));
+        $organRequest = OrganUserRequest::where('source_request_id', $request->id)
+            ->where('organ_id', Auth::user()->organ_id)
+            ->where('user_id', $request->user_id)
+            ->first();
+
+        return view(
+            'dashboard.request.independent-operator-details',
+            compact(
+                'request',
+                'details',
+                'skills',
+                'organRequest'
+            )
+        );
     }
     public function independentOperators()
     {
