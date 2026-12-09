@@ -28,7 +28,7 @@
             border: 0;
             border-radius: 16px;
             box-shadow: 0 5px 25px rgba(50, 20, 40, .06);
-            overflow: hidden;
+            overflow: visible;
         }
 
         .discount-page .page-header {
@@ -72,6 +72,7 @@
             font-weight: 700;
             border-bottom: 1px solid var(--discount-border);
             padding: 14px 10px;
+            position: relative;
         }
 
         .discount-page .table tbody td {
@@ -183,6 +184,118 @@
             text-align: left;
             text-transform: uppercase;
         }
+
+        /* فیلتر جدول */
+        .discount-page .table-filter-tools {
+            padding: 15px;
+            background: #fff;
+            border-bottom: 1px solid var(--discount-border);
+        }
+
+        .discount-page .table-search {
+            max-width: 350px;
+            position: relative;
+        }
+
+        .discount-page .table-search input {
+            padding-right: 38px;
+            min-height: 42px;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .discount-page .table-search i {
+            position: absolute;
+            right: 13px;
+            top: 14px;
+            color: #999;
+        }
+
+        .discount-page .filterable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .discount-page .filterable:hover {
+            background: #f4edf2 !important;
+        }
+
+        .discount-page .filter-icon {
+            font-size: 10px;
+            margin-right: 4px;
+            color: #a87591;
+        }
+
+        .discount-page .column-filter-popup {
+            display: none;
+            position: absolute;
+            top: calc(100% + 5px);
+            right: 0;
+            z-index: 1000;
+            width: 230px;
+            padding: 12px;
+            background: #fff;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.12);
+            text-align: right;
+            white-space: normal;
+        }
+
+        .discount-page .column-filter-popup.show {
+            display: block;
+        }
+
+        .discount-page .column-filter-popup select,
+        .discount-page .column-filter-popup input {
+            width: 100%;
+            min-height: 36px;
+            font-size: 12px;
+            border: 1px solid #e6dfe4;
+            border-radius: 7px;
+            padding: 6px 8px;
+            margin-bottom: 8px;
+        }
+
+        .discount-page .column-filter-popup button {
+            font-size: 12px;
+            padding: 6px 10px;
+        }
+
+        .discount-page .filter-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 12px;
+        }
+
+        .discount-page .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: var(--discount-soft);
+            color: var(--discount-primary);
+            border-radius: 20px;
+            padding: 5px 10px;
+            font-size: 11px;
+        }
+
+        .discount-page .filter-tag button {
+            border: 0;
+            background: transparent;
+            color: inherit;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .discount-page .sort-indicator {
+            font-size: 10px;
+            margin-right: 3px;
+        }
+
+        .discount-page .no-filter-results {
+            display: none;
+        }
     </style>
 @endsection
 
@@ -212,20 +325,59 @@
                 </div>
             </div>
 
+            <div class="table-filter-tools">
+                <div class="table-search">
+                    <i class="fa fa-search"></i>
+                    <input type="text"
+                        id="discountGlobalSearch"
+                        class="form-control"
+                        placeholder="جستجو در تمام ستون‌ها...">
+                </div>
+
+                <div id="discountFilterTags" class="filter-tags"></div>
+
+                <div class="d-flex justify-content-between align-items-center mt-2">
+                    <small class="text-muted" id="discountResultCount"></small>
+
+                    <button type="button"
+                        id="clearDiscountFilters"
+                        class="btn btn-sm btn-outline-secondary">
+                        <i class="fa fa-times me-1"></i>
+                        حذف همه فیلترها
+                    </button>
+                </div>
+            </div>
+
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover text-center">
+                    <table class="table table-hover text-center" id="discountTable">
                         <thead>
                             <tr>
                                 <th>#</th>
-                                <th>کد تخفیف</th>
-                                <th>نوع</th>
-                                <th>مقدار</th>
-                                <th>شروع اعتبار</th>
-                                <th>پایان اعتبار</th>
-                                <th>استفاده</th>
-                                <th>وضعیت</th>
-                                <th>سازنده</th>
+                                <th class="filterable" data-column="1">
+                                    کد تخفیف <i class="fa fa-filter filter-icon"></i>
+                                </th>
+                                <th class="filterable" data-column="2">
+                                    نوع <i class="fa fa-filter filter-icon"></i>
+                                </th>
+                                <th class="filterable" data-column="3">
+                                    مقدار <i class="fa fa-filter filter-icon"></i>
+                                </th>
+                                <th class="filterable" data-column="4">
+                                    شروع اعتبار <i class="fa fa-filter filter-icon"></i>
+                                </th>
+                                <th class="filterable" data-column="5">
+                                    پایان اعتبار <i class="fa fa-filter filter-icon"></i>
+                                </th>
+                                <th class="filterable" data-column="6">
+                                    استفاده <i class="fa fa-filter filter-icon"></i>
+                                </th>
+                                <th class="filterable" data-column="7">
+                                    وضعیت <i class="fa fa-filter filter-icon"></i>
+                                </th>
+                                <th class="filterable" data-column="8">
+                                    سازنده <i class="fa fa-filter filter-icon"></i>
+                                </th>
                                 <th>عملیات</th>
                             </tr>
                         </thead>
@@ -305,6 +457,13 @@
                                     </td>
                                 </tr>
                             @endforelse
+
+                            <tr class="no-filter-results">
+                                <td colspan="10" class="empty-state">
+                                    <i class="fa fa-search fa-2x mb-3 d-block"></i>
+                                    نتیجه‌ای مطابق فیلترها پیدا نشد.
+                                </td>
+                            </tr>
                         </tbody>
                     </table>
                 </div>
@@ -425,6 +584,303 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+
+            /* ---------------------------
+               فیلتر و مرتب‌سازی جدول
+            ---------------------------- */
+
+            const table = document.getElementById('discountTable');
+            const tbody = table.querySelector('tbody');
+            const globalSearch = document.getElementById('discountGlobalSearch');
+            const filterTags = document.getElementById('discountFilterTags');
+            const resultCount = document.getElementById('discountResultCount');
+            const noResults = tbody.querySelector('.no-filter-results');
+
+            const filters = {};
+            let sortColumn = null;
+            let sortDirection = 'asc';
+
+            const columnNames = {
+                1: 'کد تخفیف',
+                2: 'نوع',
+                3: 'مقدار',
+                4: 'شروع اعتبار',
+                5: 'پایان اعتبار',
+                6: 'استفاده',
+                7: 'وضعیت',
+                8: 'سازنده'
+            };
+
+            function getRows() {
+                return Array.from(tbody.querySelectorAll('tr:not(.no-filter-results)'))
+                    .filter(row => !row.querySelector('.empty-state'));
+            }
+
+            function normalize(value) {
+                return String(value || '')
+                    .toLowerCase()
+                    .replace(/[۰-۹]/g, digit => '۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))
+                    .replace(/[٠-٩]/g, digit => '٠١٢٣٤٥٦٧٨٩'.indexOf(digit))
+                    .trim();
+            }
+
+            function getCellValue(row, column) {
+                return normalize(row.cells[column]?.innerText || '');
+            }
+
+            function matchesFilter(value, filter) {
+                const target = normalize(filter.value);
+
+                switch (filter.operator) {
+                    case 'equals':
+                        return value === target;
+
+                    case 'notEquals':
+                        return value !== target;
+
+                    case 'starts':
+                        return value.startsWith(target);
+
+                    case 'ends':
+                        return value.endsWith(target);
+
+                    case 'contains':
+                    default:
+                        return value.includes(target);
+                }
+            }
+
+            function renderTags() {
+                filterTags.innerHTML = '';
+
+                Object.entries(filters).forEach(([column, filter]) => {
+                    const tag = document.createElement('span');
+                    tag.className = 'filter-tag';
+
+                    const operatorLabels = {
+                        contains: 'شامل',
+                        equals: 'مساوی',
+                        notEquals: 'مخالف',
+                        starts: 'شروع با',
+                        ends: 'پایان با'
+                    };
+
+                    tag.appendChild(document.createTextNode(
+                        `${columnNames[column]}: ${operatorLabels[filter.operator]} "${filter.value}"`
+                    ));
+
+                    const remove = document.createElement('button');
+                    remove.type = 'button';
+                    remove.innerHTML = '&times;';
+                    remove.title = 'حذف فیلتر';
+
+                    remove.addEventListener('click', function () {
+                        delete filters[column];
+                        renderTags();
+                        applyFilters();
+                    });
+
+                    tag.appendChild(remove);
+                    filterTags.appendChild(tag);
+                });
+            }
+
+            function applyFilters() {
+                const searchValue = normalize(globalSearch.value);
+                const rows = getRows();
+
+                let visibleCount = 0;
+
+                rows.forEach(row => {
+                    const allText = normalize(row.innerText);
+
+                    let visible = !searchValue || allText.includes(searchValue);
+
+                    if (visible) {
+                        Object.entries(filters).forEach(([column, filter]) => {
+                            if (!matchesFilter(getCellValue(row, Number(column)), filter)) {
+                                visible = false;
+                            }
+                        });
+                    }
+
+                    row.style.display = visible ? '' : 'none';
+
+                    if (visible) visibleCount++;
+                });
+
+                noResults.style.display = visibleCount === 0 && rows.length > 0 ? '' : 'none';
+
+                resultCount.textContent = `نمایش ${visibleCount} از ${rows.length} کد تخفیف`;
+
+                renderTags();
+            }
+
+            function closePopups() {
+                document.querySelectorAll('.column-filter-popup').forEach(popup => {
+                    popup.classList.remove('show');
+                });
+            }
+
+            function openFilterPopup(th) {
+                closePopups();
+
+                const column = th.dataset.column;
+                let popup = th.querySelector('.column-filter-popup');
+
+                if (!popup) {
+                    popup = document.createElement('div');
+                    popup.className = 'column-filter-popup';
+
+                    popup.innerHTML = `
+                        <select class="filter-operator">
+                            <option value="contains">شامل باشد</option>
+                            <option value="equals">مساوی باشد</option>
+                            <option value="notEquals">مخالف باشد</option>
+                            <option value="starts">شروع شود با</option>
+                            <option value="ends">پایان یابد با</option>
+                        </select>
+
+                        <input type="text" class="filter-value" placeholder="مقدار موردنظر...">
+
+                        <div class="d-flex gap-1">
+                            <button type="button" class="btn btn-sm btn-primary apply-column-filter">اعمال</button>
+                            <button type="button" class="btn btn-sm btn-light clear-column-filter">پاک کردن</button>
+                        </div>
+                    `;
+
+                    th.appendChild(popup);
+
+                    const operatorInput = popup.querySelector('.filter-operator');
+                    const valueInput = popup.querySelector('.filter-value');
+
+                    popup.querySelector('.apply-column-filter').addEventListener('click', function (event) {
+                        event.stopPropagation();
+
+                        const value = valueInput.value.trim();
+
+                        if (!value) {
+                            delete filters[column];
+                        } else {
+                            filters[column] = {
+                                operator: operatorInput.value,
+                                value: value
+                            };
+                        }
+
+                        closePopups();
+                        applyFilters();
+                    });
+
+                    popup.querySelector('.clear-column-filter').addEventListener('click', function (event) {
+                        event.stopPropagation();
+
+                        delete filters[column];
+                        valueInput.value = '';
+
+                        closePopups();
+                        applyFilters();
+                    });
+
+                    popup.addEventListener('click', function (event) {
+                        event.stopPropagation();
+                    });
+                }
+
+                const currentFilter = filters[column];
+
+                popup.querySelector('.filter-operator').value =
+                    currentFilter?.operator || 'contains';
+
+                popup.querySelector('.filter-value').value =
+                    currentFilter?.value || '';
+
+                popup.classList.add('show');
+                popup.querySelector('.filter-value').focus();
+            }
+
+            document.querySelectorAll('#discountTable th.filterable').forEach(th => {
+                th.addEventListener('click', function (event) {
+                    if (event.ctrlKey) {
+                        const column = Number(this.dataset.column);
+
+                        if (sortColumn === column) {
+                            sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+                        } else {
+                            sortColumn = column;
+                            sortDirection = 'asc';
+                        }
+
+                        sortRows();
+                        updateSortIndicators();
+                        return;
+                    }
+
+                    openFilterPopup(this);
+                });
+            });
+
+            function sortRows() {
+                if (sortColumn === null) return;
+
+                const rows = getRows();
+
+                rows.sort((a, b) => {
+                    const valueA = getCellValue(a, sortColumn);
+                    const valueB = getCellValue(b, sortColumn);
+
+                    const numberA = parseFloat(valueA.replace(/[^0-9.-]/g, ''));
+                    const numberB = parseFloat(valueB.replace(/[^0-9.-]/g, ''));
+
+                    let comparison;
+
+                    if (!isNaN(numberA) && !isNaN(numberB)) {
+                        comparison = numberA - numberB;
+                    } else {
+                        comparison = valueA.localeCompare(valueB, 'fa');
+                    }
+
+                    return sortDirection === 'asc' ? comparison : -comparison;
+                });
+
+                rows.forEach(row => tbody.insertBefore(row, noResults));
+            }
+
+            function updateSortIndicators() {
+                document.querySelectorAll('#discountTable th.filterable').forEach(th => {
+                    const icon = th.querySelector('.sort-indicator');
+
+                    if (icon) icon.remove();
+
+                    if (Number(th.dataset.column) === sortColumn) {
+                        const indicator = document.createElement('span');
+                        indicator.className = 'sort-indicator';
+                        indicator.textContent = sortDirection === 'asc' ? '▲' : '▼';
+                        th.appendChild(indicator);
+                    }
+                });
+            }
+
+            globalSearch.addEventListener('input', applyFilters);
+
+            document.getElementById('clearDiscountFilters').addEventListener('click', function () {
+                Object.keys(filters).forEach(key => delete filters[key]);
+                globalSearch.value = '';
+
+                applyFilters();
+            });
+
+            document.addEventListener('click', function (event) {
+                if (!event.target.closest('.filterable')) {
+                    closePopups();
+                }
+            });
+
+            applyFilters();
+
+            /* ---------------------------
+               مدیریت کدهای تخفیف
+            ---------------------------- */
 
             const modalElement = document.getElementById('discountModal');
             const discountModal = new bootstrap.Modal(modalElement);
