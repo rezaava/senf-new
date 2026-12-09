@@ -33,6 +33,35 @@
         }
 
 
+        /* نمایش مرتب نوبت‌های هم‌زمان */
+        .events-layer {
+            pointer-events: none;
+        }
+
+        .event-block {
+            box-sizing: border-box;
+            min-width: 0;
+            overflow: hidden;
+            pointer-events: auto;
+            border-radius: 8px;
+        }
+
+        .event-block .event-title {
+            overflow: hidden;
+            overflow-wrap: anywhere;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 3;
+            line-clamp: 3;
+            padding: 3px;
+            font-size: 11px;
+        }
+
+        /* نوبت‌های هم‌زمان */
+        .event-block.reserved {
+            padding: 3px;
+        }
 
         .swal-appointment-popup {
 
@@ -949,68 +978,156 @@
                 });
 
             }
+function renderEventsForStylist(stylistId, $eventsLayer) {
 
+    $eventsLayer.empty();
 
+    let dayStart = new Date(selectedDate);
+    dayStart.setHours(0, 0, 0, 0);
 
-            function renderEventsForStylist(stylistId, $eventsLayer) {
+    let dayEnd = new Date(selectedDate);
+    dayEnd.setHours(23, 59, 59, 999);
 
-                $eventsLayer.empty();
+    // نوبت‌های آرایشگر در روز انتخاب‌شده
+    let stylistEvents = events
+        .filter(ev =>
+            ev.stylistId == stylistId &&
+            ev.start >= dayStart &&
+            ev.start <= dayEnd
+        )
+        .sort((a, b) => a.start - b.start);
 
-                let dayStart = new Date(selectedDate);
+    /*
+     * تقسیم نوبت‌ها به گروه‌هایی که با یکدیگر
+     * تداخل زمانی دارند.
+     */
+    let groups = [];
 
-                dayStart.setHours(0, 0, 0, 0);
+    stylistEvents.forEach(ev => {
 
-                let dayEnd = new Date(selectedDate);
+        let lastGroup = groups[groups.length - 1];
 
-                dayEnd.setHours(23, 59, 59, 999);
+        if (!lastGroup || ev.start >= lastGroup.end) {
 
-                let stylistEvents = events.filter(ev => ev.stylistId == stylistId && ev.start >= dayStart && ev
+            groups.push({
+                events: [ev],
+                end: ev.end
+            });
 
-                    .start <= dayEnd);
+        } else {
 
-                stylistEvents.forEach(ev => {
+            lastGroup.events.push(ev);
 
-                    let requests = getRequestsForEvent(ev);
+            if (ev.end > lastGroup.end) {
+                lastGroup.end = ev.end;
+            }
+        }
+    });
 
-                    renderBlock(ev, $eventsLayer, 'reserved', ev.title, ev.serviceNames, requests);
+    // رسم نوبت‌ها در ستون‌های جداگانه
+    groups.forEach(group => {
 
-                });
+        let laneEnds = [];
+        let layouts = [];
 
-                const selectedDay = moment(selectedDate).format('YYYY-MM-DD');
+        group.events.forEach(ev => {
 
-                events.filter(ev => {
-                    if (ev.stylistId != stylistId || !ev.nextReminderAt) return false;
-                    const reminderDay = moment(ev.nextReminderAt).format('YYYY-MM-DD');
-                    const appointmentDay = moment(ev.start).format('YYYY-MM-DD');
-                    return reminderDay === selectedDay && appointmentDay !== selectedDay;
-                }).forEach(ev => {
-                    const reminderStart = new Date(selectedDate);
-                    reminderStart.setHours(9, 0, 0, 0);
-                    const reminderEnd = new Date(selectedDate);
-                    reminderEnd.setHours(9, 30, 0, 0);
-                    renderBlock({ ...ev, start: reminderStart, end: reminderEnd }, $eventsLayer, 'reminder', 'یادآور: ' + ev.title, ev.serviceNames);
-                });
+            // پیدا کردن اولین ستون آزاد
+            let lane = laneEnds.findIndex(
+                endTime => endTime <= ev.start
+            );
 
-                let stylistTimeOffs = timeOffs.filter(t => t.stylistId == stylistId && t.start >= dayStart && t
-
-                    .start <= dayEnd);
-
-                stylistTimeOffs.forEach(t => renderBlock({
-
-                    start: t.start,
-
-                    end: t.end,
-
-                    id: null
-
-                }, $eventsLayer, 'timeoff', 'مرخصی'));
-
+            if (lane === -1) {
+                lane = laneEnds.length;
             }
 
+            laneEnds[lane] = ev.end;
 
+            layouts.push({
+                event: ev,
+                lane: lane
+            });
+        });
 
-            function renderBlock(eventData, $layer, cssClass, title, service = '', requests = []) {
+        const laneCount = laneEnds.length;
 
+        layouts.forEach(item => {
+
+            let requests = getRequestsForEvent(item.event);
+
+            renderBlock(
+                item.event,
+                $eventsLayer,
+                'reserved',
+                item.event.title,
+                item.event.serviceNames,
+                requests,
+                {
+                    lane: item.lane,
+                    laneCount: laneCount
+                }
+            );
+        });
+    });
+
+    // یادآورهای نوبت
+    const selectedDay = moment(selectedDate).format('YYYY-MM-DD');
+
+    events.filter(ev => {
+
+        if (ev.stylistId != stylistId || !ev.nextReminderAt) {
+            return false;
+        }
+
+        const reminderDay = moment(ev.nextReminderAt).format('YYYY-MM-DD');
+        const appointmentDay = moment(ev.start).format('YYYY-MM-DD');
+
+        return reminderDay === selectedDay &&
+            appointmentDay !== selectedDay;
+
+    }).forEach(ev => {
+
+        const reminderStart = new Date(selectedDate);
+        reminderStart.setHours(9, 0, 0, 0);
+
+        const reminderEnd = new Date(selectedDate);
+        reminderEnd.setHours(9, 30, 0, 0);
+
+        renderBlock(
+            { ...ev, start: reminderStart, end: reminderEnd },
+            $eventsLayer,
+            'reminder',
+            'یادآور: ' + ev.title,
+            ev.serviceNames
+        );
+    });
+
+    // مرخصی‌ها
+    let stylistTimeOffs = timeOffs.filter(t =>
+        t.stylistId == stylistId &&
+        t.start >= dayStart &&
+        t.start <= dayEnd
+    );
+
+    stylistTimeOffs.forEach(t => {
+
+        renderBlock({
+            start: t.start,
+            end: t.end,
+            id: null
+        }, $eventsLayer, 'timeoff', 'مرخصی');
+
+    });
+}
+function renderBlock(
+    eventData,
+    $layer,
+    cssClass,
+    title,
+    service = '',
+    requests = [],
+    layout = null
+) {
                 const startHour = eventData.start.getHours() + eventData.start.getMinutes() / 60;
 
                 const endHour = eventData.end.getHours() + eventData.end.getMinutes() / 60;
@@ -1023,14 +1140,25 @@
 
                 $eventDiv.attr('data-event-id', eventData.id ?? '');
 
-                $eventDiv.css({
+$eventDiv.css({
 
-                    top: (startHour * 60) + 'px',
+    top: (startHour * 60) + 'px',
 
-                    height: ((endHour - startHour) * 60) + 'px'
+    height: ((endHour - startHour) * 60) + 'px',
 
-                });
+    right: layout
+        ? `calc(${layout.lane * 100 / layout.laneCount}% + 2px)`
+        : '0',
 
+    left: 'auto',
+
+    width: layout
+        ? `calc(${100 / layout.laneCount}% - 4px)`
+        : '100%',
+
+    zIndex: layout ? 5 + layout.lane : 2
+
+});
                 const serviceText = service.length > 1 ? '; خدمت :' + esc(service) : '';
 
                 let requestButton = '';
@@ -1381,13 +1509,13 @@
 
                     $select.append(`
 
-                <option value="${stylist.id}">
+                    <option value="${stylist.id}">
 
-                    ${esc(stylist.name)}
+                        ${esc(stylist.name)}
 
-                </option>
+                    </option>
 
-            `);
+                `);
 
                 });
 
@@ -1941,55 +2069,55 @@
 
                     html: `
 
-                            <div class="swal-appointment-card p-0">
+                                <div class="swal-appointment-card p-0">
 
-                                <div class="swal-appointment-header">
+                                    <div class="swal-appointment-header">
 
-                                    <div class="swal-avatar"><i class="fas fa-user"></i></div>
+                                        <div class="swal-avatar"><i class="fas fa-user"></i></div>
 
-                                    <div class="swal-customer-name">${esc(ev.title)}</div>
+                                        <div class="swal-customer-name">${esc(ev.title)}</div>
 
-                                </div>
+                                    </div>
 
-                                <div class="swal-appointment-body">
+                                    <div class="swal-appointment-body">
 
-                                    <div class="swal-row"><i class="fas fa-hashtag swal-icon"></i><span class="swal-label">کد پیگیری</span><span class="swal-value" dir="ltr">${esc(ev.trackingCode)}</span></div>
+                                        <div class="swal-row"><i class="fas fa-hashtag swal-icon"></i><span class="swal-label">کد پیگیری</span><span class="swal-value" dir="ltr">${esc(ev.trackingCode)}</span></div>
 
-                                    <div class="swal-row"><i class="fas fa-phone-alt swal-icon"></i><span class="swal-label">شماره موبایل</span><span class="swal-value">${esc(ev.mobile)}</span></div>
+                                        <div class="swal-row"><i class="fas fa-phone-alt swal-icon"></i><span class="swal-label">شماره موبایل</span><span class="swal-value">${esc(ev.mobile)}</span></div>
 
-                                    <div class="swal-row"><i class="fas fa-cut swal-icon"></i><span class="swal-label">خدمت</span><span class="swal-value">${esc(ev.serviceNames) || '-'}</span></div>
+                                        <div class="swal-row"><i class="fas fa-cut swal-icon"></i><span class="swal-label">خدمت</span><span class="swal-value">${esc(ev.serviceNames) || '-'}</span></div>
 
-                                    <div class="swal-row"><i class="fas fa-clock swal-icon"></i><span class="swal-label">ساعت</span><span class="swal-value">${moment(ev.start).format('HH:mm')} - ${moment(ev.end).format('HH:mm')}</span></div>
+                                        <div class="swal-row"><i class="fas fa-clock swal-icon"></i><span class="swal-label">ساعت</span><span class="swal-value">${moment(ev.start).format('HH:mm')} - ${moment(ev.end).format('HH:mm')}</span></div>
 
-                                    <div class="swal-row"><i class="fas fa-circle-info swal-icon"></i><span class="swal-label">وضعیت</span><span class="swal-value">${statusText}</span></div>
-
-                                    <div class="swal-row swal-row-price">
-
-                                        <i class="fas fa-wallet swal-icon"></i>
-
-                                        <span class="swal-label">مبلغ پیشنهادی ارایشگر</span>
-
-                                        <span class="swal-value swal-price">${Number(ev.operatorPrice).toLocaleString('fa-IR')} تومان</span>
-
-                                        </div>
+                                        <div class="swal-row"><i class="fas fa-circle-info swal-icon"></i><span class="swal-label">وضعیت</span><span class="swal-value">${statusText}</span></div>
 
                                         <div class="swal-row swal-row-price">
 
-                                            <i class="fas fa-money-bill-wave swal-icon"></i>
+                                            <i class="fas fa-wallet swal-icon"></i>
 
-                                            <span class="swal-label">مبلغ مورد تایید مدیر سالن</span>
+                                            <span class="swal-label">مبلغ پیشنهادی ارایشگر</span>
 
-                                            <span class="swal-value swal-price">${Number(ev.totalPrice).toLocaleString('fa-IR')} تومان</span>
+                                            <span class="swal-value swal-price">${Number(ev.operatorPrice).toLocaleString('fa-IR')} تومان</span>
 
-                                        </div>
+                                            </div>
 
-                                    ${requestCount > 0 ? `<button type="button" id="showRequestsFromAppointment" class="btn btn-warning w-100 mt-2"><i class="fas fa-bell me-1"></i> مشاهده ${requestCount} درخواست جدید</button>` : ''}
+                                            <div class="swal-row swal-row-price">
+
+                                                <i class="fas fa-money-bill-wave swal-icon"></i>
+
+                                                <span class="swal-label">مبلغ مورد تایید مدیر سالن</span>
+
+                                                <span class="swal-value swal-price">${Number(ev.totalPrice).toLocaleString('fa-IR')} تومان</span>
+
+                                            </div>
+
+                                        ${requestCount > 0 ? `<button type="button" id="showRequestsFromAppointment" class="btn btn-warning w-100 mt-2"><i class="fas fa-bell me-1"></i> مشاهده ${requestCount} درخواست جدید</button>` : ''}
+
+                                    </div>
 
                                 </div>
 
-                            </div>
-
-                        `,
+                            `,
 
                     showConfirmButton: true,
 

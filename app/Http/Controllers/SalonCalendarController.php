@@ -261,6 +261,11 @@ class SalonCalendarController extends Controller
             return true;
         }
 
+        return $this->hasLeaveConflict($operatorId, $start, $end);
+    }
+
+    private function hasLeaveConflict(int $operatorId, Carbon $start, Carbon $end): bool
+    {
         return OperatorTimeOff::where('user_id', $operatorId)
             ->where('start_at', '<', $end)
             ->where('end_at', '>', $start)
@@ -320,8 +325,11 @@ class SalonCalendarController extends Controller
         $start = Carbon::parse($request->start_at);
         $end = Carbon::parse($request->end_at);
 
-        if ($this->hasConflict((int) $request->stylist_id, $start, $end)) {
-            return response()->json(['success' => false, 'message' => 'این بازه برای آرایشگر پر است یا در مرخصی قرار دارد'], 422);
+        if ($this->hasLeaveConflict((int) $request->stylist_id, $start, $end)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'آرایشگر در این بازه زمانی مرخصی دارد.'
+            ], 422);
         }
 
         // مشتری: یا با شناسه، یا با موبایل (اگر نبود، کاربر جدید ساخته می‌شود)
