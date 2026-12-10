@@ -347,7 +347,7 @@ Route::middleware(['auth', 'role:admin|manager|operator|user'])->group(function 
         });
 
         // contracts templates
-        Route::resource('contract-templates', ContractTemplateController::class);
+        Route::resource('contract-templates', ContractTempصlateController::class);
         // slider
         Route::resource('sliders', SliderController::class);
         // banners
