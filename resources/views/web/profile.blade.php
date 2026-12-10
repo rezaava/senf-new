@@ -193,29 +193,33 @@
                         enctype="multipart/form-data">
                         @csrf
 
-                        <div class="mb-3">
-                            <label for="name" class="form-label">نام</label>
-                            <input type="text" class="form-control" name="name" id="name"
-                                value="{{ old('name', Auth::user()->name) }}"
-                                dir="rtl"
-                                pattern="[\u0600-\u06FF\s]+"
-                                oninput="this.value = this.value.replace(/[^\u0600-\u06FF\s]/g, '')">
-                            @error('name')
-                                <span class="text-danger">{{ $message }}</span>
-                            @enderror
-                        </div>
+<div class="mb-3">
+    <label for="name" class="form-label">نام</label>
+    <input type="text" class="form-control" name="name" id="name"
+        value="{{ old('name', Auth::user()->name) }}"
+        dir="rtl"
+        pattern="[\u0600-\u06FF\s]+"
+        oninput="this.value = this.value.replace(/[^\u0600-\u06FF\s]/g, '')">
+    <small class="text-muted">فقط حروف فارسی وارد کنید.</small>
 
-                        <div class="mb-3">
-                            <label for="last_name" class="form-label">نام خانوادگی</label>
-                            <input type="text" class="form-control" name="last_name" id="last_name"
-                                value="{{ old('last_name', Auth::user()->last_name) }}"
-                                dir="rtl"
-                                pattern="[\u0600-\u06FF\s]+"
-                                oninput="this.value = this.value.replace(/[^\u0600-\u06FF\s]/g, '')">
-                            @error('last_name')
-                                <span class="text-danger">{{ $message }}</span>
-                            @enderror
-                        </div>
+    @error('name')
+        <span class="text-danger">{{ $message }}</span>
+    @enderror
+</div>
+
+<div class="mb-3">
+    <label for="last_name" class="form-label">نام خانوادگی</label>
+    <input type="text" class="form-control" name="last_name" id="last_name"
+        value="{{ old('last_name', Auth::user()->last_name) }}"
+        dir="rtl"
+        pattern="[\u0600-\u06FF\s]+"
+        oninput="this.value = this.value.replace(/[^\u0600-\u06FF\s]/g, '')">
+    <small class="text-muted">فقط حروف فارسی وارد کنید.</small>
+
+    @error('last_name')
+        <span class="text-danger">{{ $message }}</span>
+    @enderror
+</div>
 
                         <div class="mb-3">
                             <label class="form-label">تصویر پروفایل</label>

@@ -282,6 +282,7 @@ class SalonCalendarController extends Controller
         return response()->json([
             'found' => true,
             'name' => $user->name,
+            'last_name' => $user->last_name,
             'mobile_masked' => $user->mobile,
         ]);
     }
@@ -341,6 +342,7 @@ class SalonCalendarController extends Controller
             if (!$customer) {
                 $customer = new User;
                 $customer->name = $request->name;
+                $customer->last_name = $request->last_name;
                 $customer->mobile = $request->mobile;
                 $customer->password = null;
                 $customer->save();
