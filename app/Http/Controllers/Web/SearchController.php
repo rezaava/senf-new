@@ -8,14 +8,15 @@ use App\Models\City;
 use App\Models\Organ;
 use App\Models\OrganService;
 use App\Models\Service;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 class SearchController extends Controller
 {
     public function search()
     {
         $categories = Category::orderBy('name')->get(['id', 'name']);
+
         return view('web.search', compact('categories'));
     }
 
@@ -84,6 +85,9 @@ class SearchController extends Controller
         ]);
     }
 
+    /**
+     * جستجوی خدمات
+     */
     public function searchServices(Request $request)
     {
         $city = session('user_city', 'تهران');
@@ -95,27 +99,30 @@ class SearchController extends Controller
                 $q->where('city_id', $cityId?->id ?? 8);
             });
 
-        // فیلتر بر اساس دسته‌بندی (category_id روی کاتالوگ Service است)
-        if ($request->has('category_id') && $request->category_id) {
+        // فیلتر بر اساس دسته‌بندی
+        if ($request->filled('category_id')) {
             $query->whereHas('service', function ($q) use ($request) {
                 $q->where('category_id', $request->category_id);
             });
         }
 
-        if ($request->has('city_id') && $request->city_id) {
+        if ($request->filled('city_id')) {
             $query->whereHas('organ', function ($q) use ($request) {
                 $q->where('city_id', $request->city_id);
             });
         }
 
         $sortBy = $request->get('sort_by', 'rating');
+
         switch ($sortBy) {
             case 'rating':
                 $query->orderBy('score', 'desc');
                 break;
+
             case 'cheapest':
                 $query->orderBy('price', 'asc');
                 break;
+
             case 'expensive':
                 $query->orderBy('price', 'desc');
                 break;
@@ -130,9 +137,77 @@ class SearchController extends Controller
         ]);
     }
 
+    /**
+     * جستجوی مستقل آرایشگرها
+     */
+    public function searchOperators(Request $request)
+    {
+        $city = session('user_city', 'تهران');
+        $cityId = City::where('title', $city)->value('id') ?? 8;
+
+        $query = User::query()
+            ->whereHasRole('operator')
+            ->whereHas('organs', function ($q) use ($cityId) {
+                $q->where('city_id', $cityId);
+            })
+            ->with([
+                'services:id,name,category_id',
+                'organs:id,name,city_id',
+            ])
+            ->withAvg([
+                'comments as rating' => function ($q) {
+                    $q->where('is_approved', 1);
+                },
+            ], 'score')
+            ->withCount([
+                'comments as reviews_count' => function ($q) {
+                    $q->where('is_approved', 1);
+                },
+            ]);
+
+        // جستجو بر اساس نام آرایشگر
+        if ($request->filled('name')) {
+            $query->where('name', 'like', '%' . $request->name . '%');
+        }
+
+        // فیلتر بر اساس دسته‌بندی خدمات
+        if ($request->filled('category_id')) {
+            $query->whereHas('services', function ($q) use ($request) {
+                $q->where('category_id', $request->category_id);
+            });
+        }
+
+        // مرتب‌سازی نتایج
+        $sortBy = $request->get('sort_by', 'rating');
+
+        switch ($sortBy) {
+            case 'reviews':
+                $query->orderByDesc('reviews_count')
+                    ->orderByDesc('rating');
+                break;
+
+            case 'rating':
+            default:
+                $query->orderByDesc('rating')
+                    ->orderByDesc('reviews_count');
+                break;
+        }
+
+        $operators = $query->paginate(12);
+
+        return response()->json([
+            'success' => true,
+            'operators' => $operators,
+            'total' => $operators->total(),
+        ]);
+    }
+
+    /**
+     * دریافت جزئیات آرایشگاه
+     */
     public function getSalonDetail($id)
     {
-        $salon = Organ::with(['organServices.service'])     // ⬅️ تغییر کرد
+        $salon = Organ::with(['organServices.service'])
             ->where('id', $id)
             ->where('status', 1)
             ->first();

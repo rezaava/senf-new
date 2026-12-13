@@ -154,6 +154,7 @@ Route::middleware('auth')->group(function () {
     Route::prefix('api')->group(function () {
         Route::get('/search/categories', [SearchController::class, 'getCategories'])->name('api.search.categories');
         Route::get('/search/cities', [SearchController::class, 'getCities'])->name('api.search.cities');
+        Route::post('/search/operators', [SearchController::class, 'searchOperators'])->name('api.search.operators');
         Route::post('/search/salons', [SearchController::class, 'searchSalons'])->name('api.search.salons');
         Route::post('/search/services', [SearchController::class, 'searchServices'])->name('api.search.services');
         Route::get('/salon/{id}', [SearchController::class, 'getSalonDetail'])->name('api.salon.detail');
