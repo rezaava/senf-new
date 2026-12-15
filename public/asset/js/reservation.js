@@ -1,9 +1,11 @@
+
 // ===========================
 // 📌 داده‌های مورد نیاز
 // ===========================
 const dayNames = [
     "شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه",
 ];
+
 const months = [
     "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
     "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند",
@@ -12,7 +14,7 @@ const months = [
 let service_name = null;
 
 const reservationState = {
-    organ_service_id: null,   // ⬅️ تغییر کرد
+    organ_service_id: null,
     operator_id: null,
     date: null,
     slot: null,
@@ -25,6 +27,7 @@ let selectedTime = null;
 let currentStep = 1;
 let selectedPaymentMethod = null;
 let dayStatusMap = {};
+
 const escapeHtml = s => $('<div>').text(s ?? '').html();
 
 // ===========================
@@ -58,7 +61,73 @@ $(document).ready(function () {
     setupSteps();
 });
 
-// تبدیل تاریخ میلادی به شمسی
+// ===========================
+// 📌 محدوده مجاز تاریخ
+// ===========================
+
+function getMinDate() {
+    return getStartOfWeek(new Date());
+}
+
+function getMaxDate() {
+    const date = new Date();
+    date.setMonth(date.getMonth() + 6);
+    return date;
+}
+
+function isDateInAllowedRange(date) {
+    const checkDate = new Date(date);
+    checkDate.setHours(0, 0, 0, 0);
+
+    const minDate = getMinDate();
+    const maxDate = getMaxDate();
+
+    minDate.setHours(0, 0, 0, 0);
+    maxDate.setHours(0, 0, 0, 0);
+
+    return checkDate >= minDate && checkDate <= maxDate;
+}
+
+function updateWeekButtons() {
+    const minDate = getMinDate();
+    const maxDate = getMaxDate();
+
+    const currentWeekStart = getStartOfWeek(currentDate);
+
+    const previousWeekStart = new Date(currentWeekStart);
+    previousWeekStart.setDate(previousWeekStart.getDate() - 7);
+
+    const nextWeekStart = new Date(currentWeekStart);
+    nextWeekStart.setDate(nextWeekStart.getDate() + 7);
+
+    $("#prevWeek").prop("disabled", previousWeekStart < minDate);
+    $("#nextWeek").prop("disabled", nextWeekStart > maxDate);
+
+    const currentPersian = toPersianDate(currentDate);
+    const previousMonth = toGregorianDate(
+        currentPersian.year,
+        currentPersian.month - 1 || 12,
+        1
+    );
+
+    if (currentPersian.month === 1) {
+        previousMonth.setFullYear(previousMonth.getFullYear() - 1);
+    }
+
+    const nextMonth = toGregorianDate(
+        currentPersian.month === 12 ? currentPersian.year + 1 : currentPersian.year,
+        currentPersian.month === 12 ? 1 : currentPersian.month + 1,
+        1
+    );
+
+    $("#prevMonth").prop("disabled", previousMonth < minDate);
+    $("#nextMonth").prop("disabled", nextMonth > maxDate);
+}
+
+// ===========================
+// 📌 تبدیل تاریخ میلادی به شمسی
+// ===========================
+
 function toPersianDate(gDate) {
     const g_y = gDate.getFullYear();
     const g_m = gDate.getMonth() + 1;
@@ -76,9 +145,12 @@ function toPersianDate(gDate) {
         Math.floor((gy + 3) / 4) -
         Math.floor((gy + 99) / 100) +
         Math.floor((gy + 399) / 400);
+
     for (let i = 0; i < gm; ++i) g_day_no += g_days_in_month[i];
+
     if (gm > 1 && ((gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0))
         ++g_day_no;
+
     g_day_no += gd;
 
     let j_day_no = g_day_no - 79;
@@ -94,13 +166,24 @@ function toPersianDate(gDate) {
     }
 
     let i;
+
     for (i = 0; i < 11 && j_day_no >= j_days_in_month[i]; ++i)
         j_day_no -= j_days_in_month[i];
+
     let jm = i + 1;
     let jd = j_day_no + 1;
 
-    return { year: jy, month: jm, monthName: months[jm - 1], day: jd };
+    return {
+        year: jy,
+        month: jm,
+        monthName: months[jm - 1],
+        day: jd
+    };
 }
+
+// ===========================
+// 📌 تبدیل تاریخ شمسی به میلادی
+// ===========================
 
 function toGregorianDate(jy, jm, jd) {
     const j_days_in_month = [31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30, 29];
@@ -113,7 +196,9 @@ function toGregorianDate(jy, jm, jd) {
         Math.floor(jy2 / 33) * 8 +
         Math.floor(((jy2 % 33) + 3) / 4);
 
-    for (let i = 0; i < jm - 1; ++i) j_day_no += j_days_in_month[i];
+    for (let i = 0; i < jm - 1; ++i)
+        j_day_no += j_days_in_month[i];
+
     j_day_no += jd - 1;
 
     let g_day_no = j_day_no + 79;
@@ -122,10 +207,12 @@ function toGregorianDate(jy, jm, jd) {
     g_day_no = g_day_no % 146097;
 
     let leap = true;
+
     if (g_day_no >= 36525) {
         g_day_no--;
         gy += 100 * Math.floor(g_day_no / 36524);
         g_day_no = g_day_no % 36524;
+
         if (g_day_no >= 365) g_day_no++;
         else leap = false;
     }
@@ -141,25 +228,37 @@ function toGregorianDate(jy, jm, jd) {
     }
 
     let gd = g_day_no + 1;
-    const isLeapG = (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0;
+
+    const isLeapG =
+        (gy % 4 === 0 && gy % 100 !== 0) || gy % 400 === 0;
+
     const gDaysInMonth = g_days_in_month.slice();
     gDaysInMonth[1] = isLeapG ? 29 : 28;
 
     let gm = 0;
+
     while (gm < 12 && gd > gDaysInMonth[gm]) {
         gd -= gDaysInMonth[gm];
         gm++;
     }
+
     gm += 1;
 
     return new Date(gy, gm - 1, gd);
 }
 
+// ===========================
+// 📌 شروع هفته
+// ===========================
+
 function getStartOfWeek(date) {
     const d = new Date(date);
     const jsDay = d.getDay();
     const persianDayIndex = (jsDay + 1) % 7;
+
     d.setDate(d.getDate() - persianDayIndex);
+    d.setHours(0, 0, 0, 0);
+
     return d;
 }
 
@@ -167,12 +266,14 @@ function formatLocalDate(date) {
     const y = date.getFullYear();
     const m = String(date.getMonth() + 1).padStart(2, "0");
     const d = String(date.getDate()).padStart(2, "0");
+
     return `${y}-${m}-${d}`;
 }
 
 // ===========================
 // 📌 دریافت آرایشگرها از بک‌اند
 // ===========================
+
 function loadStylists(organServiceId = null) {
     $("#stylistsLoader").removeClass("d-none");
     $("#stylistsList").empty();
@@ -180,15 +281,18 @@ function loadStylists(organServiceId = null) {
     $.ajax({
         url: "/api/operators",
         method: "GET",
-        data: { organ_service_id: organServiceId },   // ⬅️ تغییر کرد
+        data: { organ_service_id: organServiceId },
+
         success: function (response) {
             renderStylists(response.data);
         },
+
         error: function () {
             $("#stylistsList").html(
-                '<li class="text-center text-danger">خطا در بارگذاری آرایشگرها</li>',
+                '<li class="text-center text-danger">خطا در بارگذاری آرایشگرها</li>'
             );
         },
+
         complete: function () {
             $("#stylistsLoader").addClass("d-none");
         },
@@ -216,25 +320,23 @@ function renderStylists(stylists) {
 
     $("#nextStep").prop("disabled", false);
 
-    // گزینه انتخاب خودکار
     container.append(`
         <li class="splide__slide">
             <a href="#" class="text-decoration-none text-reset select-stylist automatic-stylist"
                data-id=""
-               data-name="فرقی نمی‌کند">
+               data-name="هر آرایشگری">
                 <div class="d-inline-block">
                     <div class="service-card stylist-card">
                         <div class="service-icon">
                             <i class="fas fa-random fa-2x"></i>
                         </div>
-                        فرقی نمی‌کند
+                        هر آرایشگری
                     </div>
                 </div>
             </a>
         </li>
     `);
 
-    // آرایشگرها
     stylists.forEach(stylist => {
         container.append(`
             <li class="splide__slide">
@@ -246,9 +348,9 @@ function renderStylists(stylists) {
                             <div class="service-icon">
                                 <img src="${stylist.profile_image || '/files/no-image.png'}"
                                      alt="${escapeHtml(stylist.name)}">
+                            </div>
+                            ${escapeHtml(stylist.name)}
                         </div>
-                        ${escapeHtml(stylist.name)}
-                    </div>
                     </div>
                 </a>
             </li>
@@ -277,12 +379,25 @@ function renderStylists(stylists) {
 
     window.splideInstance.mount();
 }
+
 // ===========================
 // 📌 دریافت روزهای قابل رزرو
 // ===========================
+
 function loadAvailableDays(stylistId = null, organServiceId) {
     $("#daysLoader").removeClass("d-none");
     $("#daySlider").empty();
+
+    const minDate = getMinDate();
+    const maxDate = getMaxDate();
+
+    if (currentDate < minDate) {
+        currentDate = new Date(minDate);
+    }
+
+    if (currentDate > maxDate) {
+        currentDate = new Date(maxDate);
+    }
 
     const fromDate = formatLocalDate(currentDate);
 
@@ -294,6 +409,7 @@ function loadAvailableDays(stylistId = null, organServiceId) {
             organ_service_id: organServiceId,
             from: fromDate,
         },
+
         success: function (response) {
             const days = response.data.days;
 
@@ -308,6 +424,7 @@ function loadAvailableDays(stylistId = null, organServiceId) {
             renderWeek(currentDate);
             $("#weekContainer").removeClass("d-none");
         },
+
         error: function (error) {
             console.error(
                 "خطا در دریافت روزهای قابل رزرو:",
@@ -318,6 +435,7 @@ function loadAvailableDays(stylistId = null, organServiceId) {
             dayStatusMap = {};
             renderWeek(currentDate);
         },
+
         complete: function () {
             $("#daysLoader").addClass("d-none");
         },
@@ -327,9 +445,23 @@ function loadAvailableDays(stylistId = null, organServiceId) {
 // ===========================
 // 📌 نمایش هفته
 // ===========================
+
 function renderWeek(date) {
     const slider = $("#daySlider");
     slider.empty();
+
+    const minDate = getMinDate();
+    const maxDate = getMaxDate();
+
+    if (date < minDate) {
+        date = new Date(minDate);
+        currentDate = new Date(minDate);
+    }
+
+    if (date > maxDate) {
+        date = new Date(maxDate);
+        currentDate = new Date(maxDate);
+    }
 
     const startOfWeek = getStartOfWeek(date);
     const todayIso = formatLocalDate(new Date());
@@ -341,24 +473,31 @@ function renderWeek(date) {
         const isoDate = formatLocalDate(d);
         const persianDate = toPersianDate(d);
 
-        // available | full | off | null (گذشته یا خارج از بازه)
         const status = dayStatusMap[isoDate] || null;
-        const clickable = status === 'available' || status === 'full';
+        const inRange = isDateInAllowedRange(d);
 
-        const classes = ['day-item'];
-        if (!clickable) classes.push('disabled');
-        if (status === 'full') classes.push('full-day');
-        if (status === 'off') classes.push('off-day');
-        if (isoDate === todayIso) classes.push('today');
+        const clickable =
+            inRange &&
+            (status === "available" || status === "full");
+
+        const classes = ["day-item"];
+
+        if (!clickable) classes.push("disabled");
+        if (status === "full") classes.push("full-day");
+        if (status === "off") classes.push("off-day");
+        if (isoDate === todayIso) classes.push("today");
 
         const flag =
-            status === 'full' ? '<small class="day-flag">پر</small>' :
-                status === 'off' ? '<small class="day-flag">تعطیل</small>' :
-                    `<small>${persianDate.monthName}</small>`;
+            status === "full"
+                ? '<small class="day-flag">پر</small>'
+                : status === "off"
+                    ? '<small class="day-flag">تعطیل</small>'
+                    : `<small>${persianDate.monthName}</small>`;
 
         slider.append(`
-            <div class="${classes.join(' ')}" data-date="${isoDate}"
-                 ${!clickable ? 'style="opacity:.5;cursor:not-allowed"' : ''}>
+            <div class="${classes.join(" ")}"
+                 data-date="${isoDate}"
+                 ${!clickable ? 'style="opacity:.5;cursor:not-allowed"' : ""}>
                 <div>${dayNames[i]}</div>
                 <div class="fw-bold">${persianDate.day}</div>
                 ${flag}
@@ -367,14 +506,19 @@ function renderWeek(date) {
     }
 
     $("#monthTitle").text(toPersianDate(date).monthName);
+
+    updateWeekButtons();
 }
 
 // ===========================
 // 📌 دریافت زمان‌های قابل رزرو
 // ===========================
+
 function loadTimeSlots() {
     if (!reservationState.date) {
-        $("#timeSlots").html('<p class="text-center text-muted">لطفاً ابتدا تاریخ را انتخاب کنید.</p>');
+        $("#timeSlots").html(
+            '<p class="text-center text-muted">لطفاً ابتدا تاریخ را انتخاب کنید.</p>'
+        );
         return;
     }
 
@@ -389,13 +533,19 @@ function loadTimeSlots() {
             organ_service_id: reservationState.organ_service_id,
             date: reservationState.date,
         },
+
         success: function (response) {
             renderSlots(response.data.slots || []);
         },
+
         error: function (error) {
             console.error("خطا در دریافت زمان‌ها:", error);
-            $("#timeSlots").html('<p class="text-center text-danger">خطا در دریافت زمان‌های قابل رزرو</p>');
+
+            $("#timeSlots").html(
+                '<p class="text-center text-danger">خطا در دریافت زمان‌های قابل رزرو</p>'
+            );
         },
+
         complete: function () {
             $("#slotsLoader").addClass("d-none");
         },
@@ -418,7 +568,6 @@ function renderSlots(slots) {
 
         let operatorsHtml = "";
 
-        // فقط وقتی کاربر گزینه «فرقی نمی‌کند» را انتخاب کرده
         if (free && !reservationState.operator_id && Array.isArray(slot.operators)) {
             const names = slot.operators
                 .map(operator => escapeHtml(operator.name))
@@ -434,7 +583,7 @@ function renderSlots(slots) {
         }
 
         container.append(`
-            <div class="time-slot ${free ? '' : 'full'}"
+            <div class="time-slot ${free ? "" : "full"}"
                  data-start="${slot.start_at}"
                  data-end="${slot.end_at}"
                  data-duration="${slot.duration_minutes}">
@@ -442,22 +591,27 @@ function renderSlots(slots) {
                 <div class="fw-bold">${slot.start} - ${slot.end}</div>
 
                 ${free
-                    ? `
+                ? `
                         <small class="text-muted">
                             ${slot.duration_minutes} دقیقه
                         </small>
                         ${operatorsHtml}
                     `
-                    : `
+                : `
                         <small class="slot-full-label">
                             پر است · ارسال درخواست
                         </small>
                     `
-                }
+            }
             </div>
         `);
     });
 }
+
+// ===========================
+// 📌 خلاصه رزرو
+// ===========================
+
 function fillSummary() {
     if (reservationState.date) {
         const dateObj = new Date(reservationState.date + "T00:00:00");
@@ -478,7 +632,6 @@ function fillSummary() {
 
     $("#summaryService").text(service_name);
 
-    // مبلغ کل بدون تغییر
     let priceText = Number(servicePrice).toLocaleString("fa-IR");
 
     if (servicePriceMax && servicePriceMax > 0) {
@@ -487,15 +640,16 @@ function fillSummary() {
 
     $("#summaryPrice").text(priceText);
 
-    // محاسبه مبلغ پیش‌پرداخت از قیمت پایه خدمت
-    const prepaymentAmount = Number(basePrice) * Number(prepaymentPercentage) / 100;
+    const prepaymentAmount =
+        Number(basePrice) * Number(prepaymentPercentage) / 100;
 
     $("#summaryPrepayment").text(
         prepaymentAmount.toLocaleString("fa-IR")
     );
 }
+
 // ===========================
-// 📌 رویدادهای کلیک
+// 📌 رویدادهای انتخاب آرایشگر
 // ===========================
 
 $(document).on("click", ".select-stylist", function (e) {
@@ -528,25 +682,37 @@ $(document).on("click", ".select-stylist", function (e) {
     );
 });
 
+// ===========================
+// 📌 انتخاب تاریخ
+// ===========================
+
 $(document).on("click", ".day-item:not(.disabled)", function () {
+    const selected = new Date($(this).data("date") + "T00:00:00");
+
+    if (!isDateInAllowedRange(selected)) return;
+
     $(".day-item").removeClass("active");
     $(this).addClass("active");
 
     reservationState.date = $(this).data("date");
-    reservationState.slot = null;     // ساعتِ روز قبلی نباید بماند
+    reservationState.slot = null;
+
     $("#finalTime").text("");
 
-    const dateObj = new Date(reservationState.date);
-    const persianDate = toPersianDate(dateObj);
-    const persianDayIndex = (dateObj.getDay() + 1) % 7;
+    const persianDate = toPersianDate(selected);
+    const persianDayIndex = (selected.getDay() + 1) % 7;
+
     $("#finalDate").text(
-        `${dayNames[persianDayIndex]}، ${persianDate.day} ${persianDate.monthName} ${persianDate.year}`,
+        `${dayNames[persianDayIndex]}، ${persianDate.day} ${persianDate.monthName} ${persianDate.year}`
     );
 
     loadTimeSlots();
 });
 
-// انتخاب ساعت خالی
+// ===========================
+// 📌 انتخاب ساعت خالی
+// ===========================
+
 $(document).on("click", ".time-slot:not(.full)", function () {
     $(".time-slot").removeClass("active");
     $(this).addClass("active");
@@ -559,7 +725,10 @@ $(document).on("click", ".time-slot:not(.full)", function () {
     $("#finalTime").text($(this).data("start").substring(11, 16));
 });
 
-// ساعت پر: درخواست به مدیر سالن
+// ===========================
+// 📌 ساعت پر: درخواست به مدیر سالن
+// ===========================
+
 $(document).on("click", ".time-slot.full", function () {
     const start = $(this).data("start");
     const end = $(this).data("end");
@@ -569,29 +738,40 @@ $(document).on("click", ".time-slot.full", function () {
     const dayName = dayNames[(dateObj.getDay() + 1) % 7];
 
     Swal.fire({
-        title: 'این ساعت پر است',
+        title: "این ساعت پر است",
+
         html: `<div class="small text-muted mb-1">
                    ${escapeHtml(dayName)}، ${pd.day} ${pd.monthName} · ساعت ${start.substring(11, 16)} تا ${end.substring(11, 16)}
                </div>
                <div class="small text-muted">آرایشگر: ${escapeHtml(reservationState.operator_name)}</div>`,
-        input: 'textarea',
-        inputLabel: 'توضیح درخواست',
-        inputPlaceholder: 'بنویسید چرا به این ساعت نیاز دارید...',
+
+        input: "textarea",
+        inputLabel: "توضیح درخواست",
+        inputPlaceholder: "بنویسید چرا به این ساعت نیاز دارید...",
         inputAttributes: { maxlength: 500 },
+
         showCancelButton: true,
-        confirmButtonText: 'ارسال درخواست',
-        cancelButtonText: 'انصراف',
+        confirmButtonText: "ارسال درخواست",
+        cancelButtonText: "انصراف",
         showLoaderOnConfirm: true,
+
         allowOutsideClick: () => !Swal.isLoading(),
-        inputValidator: (v) => (!v || v.trim().length < 5) ? 'لطفاً توضیح بنویسید (حداقل ۵ حرف)' : null,
+
+        inputValidator: (v) =>
+            (!v || v.trim().length < 5)
+                ? "لطفاً توضیح بنویسید (حداقل ۵ حرف)"
+                : null,
+
         preConfirm: (text) => {
-            return fetch('/slot-requests', {
-                method: 'POST',
+            return fetch("/slot-requests", {
+                method: "POST",
+
                 headers: {
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
-                    'Accept': 'application/json',
-                    'Content-Type': 'application/json',
+                    "X-CSRF-TOKEN": document.querySelector('meta[name="csrf-token"]').getAttribute("content"),
+                    "Accept": "application/json",
+                    "Content-Type": "application/json",
                 },
+
                 body: JSON.stringify({
                     organ_service_id: reservationState.organ_service_id,
                     operator_id: reservationState.operator_id,
@@ -601,23 +781,43 @@ $(document).on("click", ".time-slot.full", function () {
             })
                 .then(async (res) => {
                     const data = await res.json().catch(() => ({}));
+
                     if (!res.ok) {
-                        const firstError = data.errors ? Object.values(data.errors)[0][0] : null;
-                        throw new Error(data.message || firstError || 'خطا در ارسال درخواست');
+                        const firstError = data.errors
+                            ? Object.values(data.errors)[0][0]
+                            : null;
+
+                        throw new Error(
+                            data.message || firstError || "خطا در ارسال درخواست"
+                        );
                     }
+
                     return data;
                 })
                 .catch((err) => Swal.showValidationMessage(err.message));
         },
     }).then((result) => {
         if (result.isConfirmed && result.value && result.value.success) {
-            Swal.fire({ icon: 'success', title: 'درخواست ثبت شد', text: result.value.message });
+            Swal.fire({
+                icon: "success",
+                title: "درخواست ثبت شد",
+                text: result.value.message
+            });
         }
     });
 });
 
+// ===========================
+// 📌 هفته قبل و بعد
+// ===========================
+
 $("#prevWeek").click(function () {
-    currentDate.setDate(currentDate.getDate() - 7);
+    const newDate = new Date(currentDate);
+    newDate.setDate(newDate.getDate() - 7);
+
+    if (getStartOfWeek(newDate) < getMinDate()) return;
+
+    currentDate = newDate;
 
     loadAvailableDays(
         reservationState.operator_id,
@@ -626,7 +826,12 @@ $("#prevWeek").click(function () {
 });
 
 $("#nextWeek").click(function () {
-    currentDate.setDate(currentDate.getDate() + 7);
+    const newDate = new Date(currentDate);
+    newDate.setDate(newDate.getDate() + 7);
+
+    if (newDate > getMaxDate()) return;
+
+    currentDate = newDate;
 
     loadAvailableDays(
         reservationState.operator_id,
@@ -634,46 +839,72 @@ $("#nextWeek").click(function () {
     );
 });
 
+// ===========================
+// 📌 تغییر ماه
+// ===========================
+
 function goToMonth(offset) {
     const persianDate = toPersianDate(currentDate);
+
     let jy = persianDate.year;
     let jm = persianDate.month + offset;
 
-    if (jm > 12) { jm = 1; jy++; }
-    else if (jm < 1) { jm = 12; jy--; }
-
-    currentDate = toGregorianDate(jy, jm, 1);
-
-    if (reservationState.operator_id) {
-        loadAvailableDays(
-            reservationState.operator_id,
-            reservationState.organ_service_id
-        );
-    } else {
-        renderWeek(currentDate);
+    if (jm > 12) {
+        jm = 1;
+        jy++;
+    } else if (jm < 1) {
+        jm = 12;
+        jy--;
     }
+
+    const newDate = toGregorianDate(jy, jm, 1);
+
+    const minDate = getMinDate();
+    const maxDate = getMaxDate();
+
+    const targetWeek = getStartOfWeek(newDate);
+
+    if (targetWeek < minDate || newDate > maxDate) return;
+
+    currentDate = newDate;
+
+    loadAvailableDays(
+        reservationState.operator_id,
+        reservationState.organ_service_id
+    );
 }
 
-$("#prevMonth").click(function () { goToMonth(-1); });
-$("#nextMonth").click(function () { goToMonth(1); });
+$("#prevMonth").click(function () {
+    goToMonth(-1);
+});
+
+$("#nextMonth").click(function () {
+    goToMonth(1);
+});
 
 // ===========================
 // 📌 مدیریت مراحل
 // ===========================
+
 $("#nextStep").click(function () {
     if (currentStep === 1) {
         if (!reservationState.date || !reservationState.slot) {
             alert("لطفاً آرایشگر، تاریخ و زمان را کامل انتخاب کنید.");
             return;
         }
+
         goToNextStep();
         return;
     }
 
     if (currentStep === 2 && serviceHasPriceRange) {
-        if (!$("#noReferenceImage").is(":checked") && !$("#previewImage").is(":visible")) {
+        if (
+            !$("#noReferenceImage").is(":checked") &&
+            !$("#previewImage").is(":visible")
+        ) {
             if (!confirm("عکس مرجع انتخاب نشده، ادامه می‌دهید؟")) return;
         }
+
         goToNextStep();
     }
 });
@@ -685,13 +916,14 @@ function goToNextStep() {
     if (currentStep === 2) fillSummary();
 
     $("#step" + currentStep).removeClass("d-none");
+
     updateStepIndicator();
 
     $("#prevStep").removeClass("d-none");
     $("#nextStep").addClass("d-none");
     $("#confirmReserve").removeClass("d-none");
 
-    if ((serviceHasPriceRange && currentStep === 3) || (!serviceHasPriceRange && currentStep === 3)) {
+    if (currentStep === 3) {
         $("#nextStep").addClass("d-none");
         $("#confirmReserve").removeClass("d-none");
     }
@@ -701,19 +933,24 @@ $("#prevStep").click(function () {
     $("#step" + currentStep).addClass("d-none");
     currentStep--;
 
-    if (!serviceHasPriceRange && currentStep === 2) currentStep = 1;
+    if (!serviceHasPriceRange && currentStep === 2) {
+        currentStep = 1;
+    }
 
     $("#step" + currentStep).removeClass("d-none");
+
     updateStepIndicator();
 
     $("#confirmReserve").addClass("d-none");
     $("#nextStep").removeClass("d-none");
 
-    if (currentStep === 1) $("#prevStep").addClass("d-none");
+    if (currentStep === 1) {
+        $("#prevStep").addClass("d-none");
+    }
 });
 
 function updateStepIndicator() {
-    $(".step").removeClass("active").removeClass("completed");
+    $(".step").removeClass("active completed");
     $(".step-line").removeClass("completed");
 
     for (let i = 1; i <= currentStep; i++) {
@@ -729,7 +966,16 @@ function updateStepIndicator() {
 // ===========================
 // 📌 تایید نهایی رزرو
 // ===========================
+
 $("#confirmReserve").click(function () {
+    if (
+        !reservationState.date ||
+        !reservationState.slot ||
+        !isDateInAllowedRange(new Date(reservationState.date + "T00:00:00"))
+    ) {
+        alert("تاریخ یا زمان انتخاب‌شده معتبر نیست.");
+        return;
+    }
 
     const formData = new FormData();
 
@@ -739,13 +985,15 @@ $("#confirmReserve").click(function () {
     ) {
         formData.append("operator_id", reservationState.operator_id);
     }
-    formData.append("organ_service_id", reservationState.organ_service_id);   // ⬅️ تغییر کرد
+
+    formData.append("organ_service_id", reservationState.organ_service_id);
     formData.append("date", reservationState.date);
     formData.append("start_at", reservationState.slot.start_at);
     formData.append("end_at", reservationState.slot.end_at);
     formData.append("payment_method", selectedPaymentMethod);
 
     const token = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+
     formData.append("_token", token);
 
     $.ajax({
@@ -754,27 +1002,25 @@ $("#confirmReserve").click(function () {
         data: formData,
         processData: false,
         contentType: false,
+
         success: function (response) {
             $("#reservationModal").modal("hide");
             resetForm();
 
-            if (response.payment_url) {
-                window.location.href = response.payment_url;
-                return;
-            }
-
             Swal.fire({
-                icon: 'success',
-                title: 'رزرو موقت با موفقیت انجام شد',
-                confirmButtonText: 'پرداخت می کنم',
-                showCancelButton: true,
-                cancelButtonText: 'مشاهده نوبت‌های رزرو شده'
-            }).then((result) => {
-                if (result.dismiss === Swal.DismissReason.cancel) {
-                    window.location.href = '/cart';
-                }
+                icon: "success",
+                title: "رزرو موقت ثبت شد",
+                text: "رزرو شما پس از پرداخت نهایی می‌شود. تا ۵ ثانیه دیگر به سبد خرید منتقل می‌شوید.",
+                timer: 5000,
+                timerProgressBar: true,
+                showConfirmButton: false,
+                allowOutsideClick: false,
+                allowEscapeKey: false
+            }).then(() => {
+                window.location.href = "/cart";
             });
         },
+
         error: function (error) {
             console.error("خطا در رزرو:", error);
             alert("خطا در رزرو نوبت. لطفاً دوباره تلاش کنید.");
@@ -785,15 +1031,19 @@ $("#confirmReserve").click(function () {
 // ===========================
 // 📌 بازنشانی فرم
 // ===========================
+
 function resetForm() {
     setTimeout(function () {
         $("#step1, #step2, #step3").addClass("d-none");
         $("#step1").removeClass("d-none");
+
         currentStep = 1;
         updateStepIndicator();
+
         $("#weekContainer").addClass("d-none");
         $("#daySlider").empty();
         $("#monthTitle").text("");
+
         $("#prevStep").addClass("d-none");
         $("#nextStep").removeClass("d-none");
         $("#confirmReserve").addClass("d-none");
@@ -807,8 +1057,10 @@ function resetForm() {
         $("#noReferenceImage").prop("checked", false);
 
         reservationState.operator_id = null;
+        reservationState.operator_name = null;
         reservationState.date = null;
         reservationState.slot = null;
+
         selectedPaymentMethod = null;
 
         $("#previewImage").hide();
@@ -819,14 +1071,22 @@ function resetForm() {
         currentDate = new Date();
 
         loadStylists(reservationState.organ_service_id);
-        loadAvailableDays(null, reservationState.organ_service_id);
-        $("#timeSlots").html('<p class="text-muted text-center">لطفاً روز مورد نظر را انتخاب کنید.</p>');
+
+        loadAvailableDays(
+            null,
+            reservationState.organ_service_id
+        );
+
+        $("#timeSlots").html(
+            '<p class="text-muted text-center">لطفاً روز مورد نظر را انتخاب کنید.</p>'
+        );
     }, 500);
 }
 
 // ===========================
 // 📌 رویدادهای مودال
 // ===========================
+
 $("#reservationModal").on("shown.bs.modal", function () {
     currentDate = new Date();
 
@@ -837,10 +1097,12 @@ $("#reservationModal").on("shown.bs.modal", function () {
 
     loadStylists(reservationState.organ_service_id);
 
-    // نمایش روزهای آزاد همه آرایشگرها
-    loadAvailableDays(null, reservationState.organ_service_id);
+    loadAvailableDays(
+        null,
+        reservationState.organ_service_id
+    );
 
-    $("#finalStaff").text("فرقی نمی‌کند");
+    $("#finalStaff").text("هر آرایشگری");
     $("#finalDate").text("");
     $("#finalTime").text("");
 
@@ -851,4 +1113,6 @@ $("#reservationModal").on("hidden.bs.modal", function () {
     resetForm();
 });
 
-$(document).ready(function () { });
+$(document).ready(function () {
+    updateWeekButtons();
+});

@@ -721,28 +721,88 @@
             @endif
         </div>
         {{-- آدرس سالن --}}
-        <div class="card shadow-sm p-3 rounded-4 mb-4">
-            <div class="sec-head">
-                <h6>آدرس سالن</h6>
-            </div>
-            <div class="d-flex gap-2 align-items-start">
-                <i class="bi bi-geo-alt-fill" style="color: var(--color-primary); font-size: 20px;"></i>
-                <div>
-                    <div>{{ $salon->address ?: 'آدرسی ثبت نشده است' }}</div>
-                    @if ($salon->address_details)
-                        <small class="text-muted">{{ $salon->address_details }}</small>
-                    @endif
-                </div>
-            </div>
-            <div class="d-flex gap-2 mt-3">
-                @if ($contactPhone)
-                    <a href="tel:{{ $contactPhone }}" class="btn btn-sm btn-main flex-fill">
-                        <i class="bi bi-telephone"></i> تماس با سالن
-                    </a>
-                @endif
-            </div>
-        </div>
+<div class="card shadow-sm p-3 rounded-4 mb-4">
+    <div class="sec-head">
+        <h6>راه‌های ارتباطی با سالن</h6>
+    </div>
 
+    <div class="d-flex gap-3 align-items-start mb-3">
+        <i class="bi bi-geo-alt-fill"
+           style="color: var(--color-primary); font-size: 20px;"></i>
+
+        <div>
+            <div>{{ $salon->address ?: 'آدرسی ثبت نشده است' }}</div>
+
+            @if ($salon->address_details)
+                <small class="text-muted">{{ $salon->address_details }}</small>
+            @endif
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-3 align-items-center fs-4 m-auto">
+
+        @if ($salon->phone)
+            <a href="tel:{{ $salon->phone }}" title="تلفن ثابت">
+                <i class="bi bi-telephone"></i>
+            </a>
+        @endif
+
+        @if ($salon->mobile)
+            <a href="tel:{{ $salon->mobile }}" title="موبایل">
+                <i class="bi bi-phone"></i>
+            </a>
+        @endif
+
+        @if ($salon->email)
+            <a href="mailto:{{ $salon->email }}" title="ایمیل">
+                <i class="bi bi-envelope"></i>
+            </a>
+        @endif
+
+        @if ($salon->instagram)
+            <a href="{{ Str::startsWith($salon->instagram, ['http://', 'https://']) ? $salon->instagram : 'https://instagram.com/' . ltrim($salon->instagram, '@') }}"
+               target="_blank" rel="noopener noreferrer" title="اینستاگرام">
+                <i class="bi bi-instagram"></i>
+            </a>
+        @endif
+
+        @if ($salon->whatsapp)
+            <a href="https://wa.me/{{ preg_replace('/\D/', '', $salon->whatsapp) }}"
+               target="_blank" rel="noopener noreferrer" title="واتساپ">
+                <i class="bi bi-whatsapp"></i>
+            </a>
+        @endif
+
+        @if ($salon->telegram)
+            <a href="{{ Str::startsWith($salon->telegram, ['http://', 'https://']) ? $salon->telegram : 'https://t.me/' . ltrim($salon->telegram, '@') }}"
+               target="_blank" rel="noopener noreferrer" title="تلگرام">
+                <i class="bi bi-telegram"></i>
+            </a>
+        @endif
+
+        @if ($salon->linkedin)
+            <a href="{{ Str::startsWith($salon->linkedin, ['http://', 'https://']) ? $salon->linkedin : 'https://www.linkedin.com/in/' . ltrim($salon->linkedin, '@') }}"
+               target="_blank" rel="noopener noreferrer" title="لینکدین">
+                <i class="bi bi-linkedin"></i>
+            </a>
+        @endif
+
+        @if ($salon->eitaa)
+            <a href="{{ Str::startsWith($salon->eitaa, ['http://', 'https://']) ? $salon->eitaa : 'https://eitaa.com/' . ltrim($salon->eitaa, '@') }}"
+               target="_blank" rel="noopener noreferrer" title="ایتا">
+                <i class="bi bi-chat-dots"></i>
+            </a>
+        @endif
+
+        @if ($salon->rubika)
+            <a href="{{ Str::startsWith($salon->rubika, ['http://', 'https://']) ? $salon->rubika : 'https://rubika.ir/' . ltrim($salon->rubika, '@') }}"
+               target="_blank" rel="noopener noreferrer" title="روبیکا">
+                <i class="bi bi-chat-square-dots"></i>
+            </a>
+        @endif
+
+    </div>
+</div>
         {{-- نظرات --}}
         <div class="card shadow-sm p-3 rounded-4 mb-4" id="comment-section">
             <div class="section-title pb-3 d-flex justify-content-between">

@@ -5,6 +5,7 @@
     <style>
         .service-card {
             width: 80px;
+            height: 110px;
         }
 
         .service-icon img {
