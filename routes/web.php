@@ -198,6 +198,7 @@ Route::middleware(['auth', 'role:admin|manager|operator'])->group(function () {
 
     Route::get('/dashboard/customers/{customer}/reservations/{reservation}', [CustomerController::class, 'reservationDetailsP'])->name('customers.reservations.show');
 });
+Route::post('/dashboard/customers/{customer}/reservations/{reservation}/images', [CustomerController::class, 'uploadReservationImages'])->whereNumber('customer')->whereNumber('reservation')->name('customers.reservations.images.upload');
 Route::put('/dashboard/customers/{reservation}', [CustomerController::class, 'updateReservation'])->name('customers.reservation.update');
 
 Route::delete('/dashboard/customers/{reservation}', [CustomerController::class, 'deleteReservation'])->name('customers.reservation.delete');

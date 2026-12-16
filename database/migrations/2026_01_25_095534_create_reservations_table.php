@@ -39,7 +39,8 @@ return new class extends Migration {
 
             $table->unsignedBigInteger('total_price')->default(0);
             $table->unsignedBigInteger('oprator_price')->default(0);
-
+            $table->string('before_image')->nullable();
+            $table->string('after_image')->nullable();
             $table->timestamps();
 
             $table->index(['operator_id', 'start_at', 'end_at']);

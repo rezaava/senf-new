@@ -349,6 +349,125 @@
                 print-color-adjust: exact;
             }
         }
+        /* Before & After Gallery */
+.before-after-section {
+    margin-top: 30px;
+    padding: 22px;
+    background: #fffafa;
+    border: 1px solid #f1e4e4;
+    border-radius: 18px;
+}
+
+.before-after-section .section-title {
+    margin-bottom: 20px;
+}
+
+.before-after-box {
+    height: 100%;
+    padding: 14px;
+    background: #fff;
+    border: 1px solid #f0e8e8;
+    border-radius: 15px;
+    transition: .25s;
+}
+
+.before-after-box:hover {
+    border-color: #dfbaba;
+    box-shadow: 0 6px 20px rgba(199, 148, 147, .10);
+}
+
+.before-after-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 13px;
+}
+
+.before-after-heading h6 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #444;
+}
+
+.image-type {
+    font-size: 10px;
+    font-weight: 700;
+    color: #C79493;
+    background: #fbf1f1;
+    padding: 5px 10px;
+    border-radius: 20px;
+}
+
+.before-after-image {
+    width: 100%;
+    height: 240px;
+    object-fit: cover;
+    border-radius: 11px;
+    display: block;
+}
+
+.upload-image-box {
+    height: 240px;
+    border: 2px dashed #e6caca;
+    background: #fdf8f8;
+    border-radius: 11px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: #C79493;
+    cursor: pointer;
+    transition: .25s;
+    text-align: center;
+}
+
+.upload-image-box:hover {
+    background: #f9eeee;
+    border-color: #C79493;
+}
+
+.upload-image-box i {
+    font-size: 38px;
+}
+
+.upload-image-box strong {
+    font-size: 13px;
+}
+
+.upload-image-box small {
+    font-size: 11px;
+    color: #aaa;
+}
+
+.upload-image-box.disabled {
+    background: #fafafa;
+    border-color: #eee;
+    color: #aaa;
+    cursor: default;
+}
+
+.upload-image-box.disabled i {
+    color: #bbb;
+}
+
+@media(max-width: 576px) {
+    .before-after-section {
+        padding: 14px;
+    }
+
+    .before-after-image,
+    .upload-image-box {
+        height: 210px;
+    }
+}
+
+@media print {
+    .before-after-section {
+        display: none !important;
+    }
+}
     </style>
 @endsection
 
@@ -540,6 +659,92 @@
                 چاپ فاکتور
             </button>
         </div>
+        {{-- تصاویر قبل و بعد --}}
+<div class="before-after-section">
 
+    <div class="section-title">
+        <i class="bi bi-images"></i>
+        تصاویر قبل و بعد از خدمت
+    </div>
+
+    <div class="row g-3">
+
+        {{-- تصویر قبل --}}
+        <div class="col-md-12">
+            <div class="before-after-box">
+
+                <div class="before-after-heading">
+                    <h6>قبل از خدمت</h6>
+                    <span class="image-type">BEFORE</span>
+                </div>
+
+                @if($reservation->before_image)
+
+                    <img src="{{ asset($reservation->before_image) }}"
+                         class="before-after-image"
+                         alt="Before">
+
+                @else
+
+                    <form action="{{ route('customers.reservations.images.upload', [$reservation->user_id, $reservation->id]) }}"
+                          method="POST"
+                          enctype="multipart/form-data">
+                        @csrf
+
+                        <label class="upload-image-box">
+
+                            <i class="bi bi-cloud-arrow-up"></i>
+
+                            <strong>آپلود تصویر قبل از خدمت</strong>
+
+                            <small>برای انتخاب تصویر کلیک کنید</small>
+
+                            <input type="file"
+                                   name="before_image"
+                                   accept="image/jpeg,image/png,image/webp"
+                                   required
+                                   hidden
+                                   onchange="this.form.submit()">
+
+                        </label>
+                    </form>
+
+                @endif
+
+            </div>
+        </div>
+
+        {{-- تصویر بعد --}}
+        <div class="col-md-12">
+            <div class="before-after-box">
+
+                <div class="before-after-heading">
+                    <h6>بعد از خدمت</h6>
+                    <span class="image-type">AFTER</span>
+                </div>
+
+                @if($reservation->after_image)
+
+                    <img src="{{ asset($reservation->after_image) }}"
+                         class="before-after-image"
+                         alt="After">
+
+                @else
+
+                    <div class="upload-image-box disabled">
+                        <i class="bi bi-hourglass-split"></i>
+
+                        <strong>در انتظار ثبت تصویر</strong>
+
+                        <small>تصویر بعد از خدمت توسط سالن ثبت می‌شود</small>
+                    </div>
+
+                @endif
+
+            </div>
+        </div>
+
+    </div>
+</div>
     </div>
 @endsection

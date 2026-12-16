@@ -1,4 +1,3 @@
-
 @extends('dashboard.layout.master')
 
 @section('onvan')
@@ -37,14 +36,12 @@
             </div>
 
             <div class="d-flex gap-2">
-                <a href="{{ route('customers.show', $customer->id) }}"
-                   class="btn btn-light border rounded-3 px-3">
+                <a href="{{ route('customers.show', $customer->id) }}" class="btn btn-light border rounded-3 px-3">
                     <i class="fa fa-arrow-right ms-1"></i>
                     بازگشت
                 </a>
 
-                <button type="button" onclick="window.print()"
-                        class="btn btn-primary rounded-3 px-3">
+                <button type="button" onclick="window.print()" class="btn btn-primary rounded-3 px-3">
                     <i class="fa fa-print ms-1"></i>
                     چاپ / دریافت PDF
                 </button>
@@ -209,6 +206,105 @@
                 </div>
             </div>
         </div>
+
+        {{-- تصاویر قبل و بعد --}}
+        <div class="invoice-card before-after-card no-print">
+
+            <div class="section-heading mb-3">
+                <span class="section-icon">
+                    <i class="fa fa-images"></i>
+                </span>
+                تصاویر قبل و بعد از خدمت
+            </div>
+
+            <form action="{{ route('customers.reservations.images.upload', [$customer->id, $reservation->id]) }}"
+                method="POST" enctype="multipart/form-data">
+
+                @csrf
+
+                <div class="row g-4">
+
+                    {{-- تصویر قبل --}}
+                    <div class="col-md-6">
+                        <div class="before-after-item">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="fa fa-arrow-right text-muted ms-1"></i>
+                                Before - قبل از خدمت
+                            </h6>
+
+                            <div class="image-preview">
+                                @if($reservation->before_image)
+                                    <img src="{{ asset($reservation->before_image) }}" id="beforePreview" alt="Before">
+                                @else
+                                    <div class="empty-image" id="beforeEmpty">
+                                        <i class="fa fa-image"></i>
+                                        <span>تصویری ثبت نشده است</span>
+                                    </div>
+                                    <img id="beforePreview" class="d-none" alt="Before">
+                                @endif
+                            </div>
+
+                            <label class="btn btn-outline-primary rounded-3 w-100 mt-3">
+                                <i class="fa fa-upload ms-1"></i>
+                                انتخاب تصویر قبل
+                                <input type="file" name="before_image" accept="image/*" class="d-none"
+                                    onchange="previewImage(this, 'beforePreview', 'beforeEmpty')">
+                            </label>
+
+                            @error('before_image')
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
+
+                        </div>
+                    </div>
+
+                    {{-- تصویر بعد --}}
+                    <div class="col-md-6">
+                        <div class="before-after-item">
+
+                            <h6 class="fw-bold mb-3">
+                                <i class="fa fa-arrow-left text-success ms-1"></i>
+                                After - بعد از خدمت
+                            </h6>
+
+                            <div class="image-preview">
+                                @if($reservation->after_image)
+                                    <img src="{{ asset($reservation->after_image) }}" id="afterPreview" alt="After">
+                                @else
+                                    <div class="empty-image" id="afterEmpty">
+                                        <i class="fa fa-image"></i>
+                                        <span>تصویری ثبت نشده است</span>
+                                    </div>
+                                    <img id="afterPreview" class="d-none" alt="After">
+                                @endif
+                            </div>
+
+                            <label class="btn btn-outline-success rounded-3 w-100 mt-3">
+                                <i class="fa fa-upload ms-1"></i>
+                                انتخاب تصویر بعد
+                                <input type="file" name="after_image" accept="image/*" class="d-none"
+                                    onchange="previewImage(this, 'afterPreview', 'afterEmpty')">
+                            </label>
+
+                            @error('after_image')
+                                <small class="text-danger">{{ $message }}</small>
+                            @enderror
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="text-end mt-4">
+                    <button type="submit" class="btn btn-primary rounded-3 px-4">
+                        <i class="fa fa-save ms-1"></i>
+                        ذخیره تصاویر
+                    </button>
+                </div>
+
+            </form>
+        </div>
     </div>
 
     <style>
@@ -277,7 +373,7 @@
 
         .invoice-meta div,
         .info-item,
-        .service-box > div {
+        .service-box>div {
             display: flex;
             flex-direction: column;
             gap: 5px;
@@ -372,7 +468,7 @@
             margin-top: 20px;
         }
 
-        .invoice-total > div:first-child {
+        .invoice-total>div:first-child {
             display: flex;
             flex-direction: column;
             gap: 5px;
@@ -440,6 +536,7 @@
         }
 
         @media(max-width: 480px) {
+
             .invoice-meta,
             .info-grid {
                 grid-template-columns: 1fr;
@@ -534,5 +631,75 @@
                 page-break-inside: avoid;
             }
         }
+
+        .before-after-card {
+            margin-top: 20px;
+        }
+
+        .before-after-item {
+            border: 1px solid #eee9ed;
+            border-radius: 12px;
+            padding: 16px;
+            height: 100%;
+        }
+
+        .before-after-item h6 {
+            font-size: 13px;
+            color: #35303a;
+        }
+
+        .image-preview {
+            width: 100%;
+            height: 280px;
+            background: #faf7f9;
+            border: 1px dashed #d9cbd3;
+            border-radius: 10px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .empty-image {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            color: #aaa;
+            font-size: 12px;
+        }
+
+        .empty-image i {
+            font-size: 40px;
+        }
+
+        @media(max-width: 576px) {
+            .image-preview {
+                height: 220px;
+            }
+        }
     </style>
+    <script>
+        <script>
+            function previewImage(input, previewId, emptyId) {
+            if (!input.files || !input.files[0]) return;
+
+            const preview = document.getElementById(previewId);
+            const empty = document.getElementById(emptyId);
+
+            preview.src = URL.createObjectURL(input.files[0]);
+            preview.classList.remove('d-none');
+
+            if (empty) {
+                empty.classList.add('d-none');
+            }
+        }
+    </script>
+    </script>
 @endsection

@@ -11,6 +11,46 @@ use Carbon\Carbon;
 
 class CustomerController extends Controller
 {
+    public function uploadReservationImages(Request $request, User $customer, Reservation $reservation)
+    {
+        $user = Auth::user();
+        if ($user->hasRole('user')) {
+            $request->request->remove('after_image');
+
+            if ($request->hasFile('after_image')) {
+                abort(403);
+            }
+        }
+        $reservation = Reservation::where('id', $reservation->id)
+            ->where('user_id', $customer->id)
+            ->where(function ($query) use ($user) {
+                $this->applyReservationAccess($query, $user);
+            })
+            ->firstOrFail();
+
+        $request->validate([
+            'before_image' => 'nullable',
+            'after_image' => 'nullable',
+        ]);
+
+        foreach (['before_image', 'after_image'] as $field) {
+            if ($request->hasFile($field)) {
+                if ($reservation->$field && file_exists(($reservation->$field))) {
+                    unlink(($reservation->$field));
+                }
+                $directory = ('uploads/reservations');
+                if (!file_exists($directory)) {
+                    mkdir($directory, 0755, true);
+                }
+                $filename = uniqid() . '.' . $request->file($field)->getClientOriginalExtension();
+                $request->file($field)->move($directory, $filename);
+                $reservation->$field = 'uploads/reservations/' . $filename;
+            }
+        }
+        $reservation->save();
+
+        return back()->with('success', 'تصاویر با موفقیت بارگذاری شدند.');
+    }
     public function index()
     {
         $user = Auth::user();
