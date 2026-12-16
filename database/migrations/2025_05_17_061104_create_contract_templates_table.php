@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('created_by')->constrained('users')->onDelete('cascade'); // ادمین یا مدیر سالن
             $table->enum('target_role', ['manager', 'operator']); // هدف قرارداد کیه
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade'); // اپراتور قرارداد
             $table->enum('type', ['fixed', 'percentage', 'chair_rent'])->nullable(); // نوع برای آرایشگرها
             $table->text('text');
             $table->timestamps();

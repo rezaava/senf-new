@@ -1,10 +1,10 @@
 @extends('dashboard.layout.master')
 @section('onvan')
-ایجاد قرار داد جدید
+    ایجاد قرار داد جدید
 @endsection
 
 @section('head')
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/css/persian-datepicker.min.css">
 @endsection
 @section('main')
     <div class="col px-5">
@@ -38,6 +38,31 @@
                     @enderror
                 </div>
 
+                @if(Auth::user()->hasRole('manager'))
+                    <div class="mb-3">
+                        <label for="user_id" class="form-label">انتخاب آرایشگر طرف قرارداد</label>
+
+                        <select name="user_id" id="user_id" class="form-control">
+                            <option value="">انتخاب آرایشگر</option>
+
+                            @foreach($operators as $operator)
+                                <option value="{{ $operator->id }}" {{ old('user_id') == $operator->id ? 'selected' : '' }}>
+                                    {{ $operator->name }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        @error('user_id')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+
+                        @if($operators->isEmpty())
+                            <small class="text-danger">
+                                تمام آرایشگرهای این سالن قرارداد دارند یا هنوز آرایشگری ثبت نشده است.
+                            </small>
+                        @endif
+                    </div>
+                @endif
                 <div class="mb-3" id="type-wrapper" style="display: none;">
                     <label for="type" class="form-label">نوع قرارداد برای آرایشگر</label>
                     <select name="type" id="type" class="form-control">
@@ -60,13 +85,13 @@
                 {{-- <div class="mb-3" id="percentage-wrapper" style="display: none;">
                     <label for="percentage" class="form-label">درصد (٪)</label>
                     <br>
-                    <input type="number" name="percentage" class="form-control" value="{{ old('percentage') }}"
-                        min="1" max="100">
-                    </div> --}}
-                    @error('percentage')
-                        <small class="text-danger">{{ $message }}</small>
-                    @enderror
-                    
+                    <input type="number" name="percentage" class="form-control" value="{{ old('percentage') }}" min="1"
+                        max="100">
+                </div> --}}
+                @error('percentage')
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
+
                 <h4>انتخاب سطوح دسترسی</h4>
                 <p>...</p>
 
@@ -79,28 +104,24 @@
                 </div>
 
                 <div class="row">
-    <div class="col-md-6 mb-3">
-        <label for="start_date" class="form-label">تاریخ شروع قرارداد</label>
-        <input type="text" name="start_date" id="start_date"
-               class="form-control persian-datepicker"
-               value="{{ old('start_date') }}"
-               autocomplete="off" placeholder="انتخاب تاریخ شروع">
-        @error('start_date')
-            <small class="text-danger">{{ $message }}</small>
-        @enderror
-    </div>
+                    <div class="col-md-6 mb-3">
+                        <label for="start_date" class="form-label">تاریخ شروع قرارداد</label>
+                        <input type="text" name="start_date" id="start_date" class="form-control persian-datepicker"
+                            value="{{ old('start_date') }}" autocomplete="off" placeholder="انتخاب تاریخ شروع">
+                        @error('start_date')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
 
-    <div class="col-md-6 mb-3">
-        <label for="end_date" class="form-label">تاریخ پایان قرارداد</label>
-        <input type="text" name="end_date" id="end_date"
-               class="form-control persian-datepicker"
-               value="{{ old('end_date') }}"
-               autocomplete="off" placeholder="انتخاب تاریخ پایان">
-        @error('end_date')
-            <small class="text-danger">{{ $message }}</small>
-        @enderror
-    </div>
-</div>
+                    <div class="col-md-6 mb-3">
+                        <label for="end_date" class="form-label">تاریخ پایان قرارداد</label>
+                        <input type="text" name="end_date" id="end_date" class="form-control persian-datepicker"
+                            value="{{ old('end_date') }}" autocomplete="off" placeholder="انتخاب تاریخ پایان">
+                        @error('end_date')
+                            <small class="text-danger">{{ $message }}</small>
+                        @enderror
+                    </div>
+                </div>
 
                 <div class="text-center">
 
@@ -113,26 +134,26 @@
 
 @section('script')
 
-<script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-date@1.1.0/dist/persian-date.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/persian-datepicker@1.2.0/dist/js/persian-datepicker.min.js"></script>
 
-<script>
-    $(document).ready(function () {
-        $('.persian-datepicker').persianDatepicker({
-            format: 'YYYY/MM/DD',
-            initialValue: false,
-            autoClose: true,
-            persianDigit: true,
-            observer: true,
-            calendar: {
-                persian: {
-                    locale: 'fa',
-                    leapYearMode: 'algorithmic'
+    <script>
+        $(document).ready(function () {
+            $('.persian-datepicker').persianDatepicker({
+                format: 'YYYY/MM/DD',
+                initialValue: false,
+                autoClose: true,
+                persianDigit: true,
+                observer: true,
+                calendar: {
+                    persian: {
+                        locale: 'fa',
+                        leapYearMode: 'algorithmic'
+                    }
                 }
-            }
+            });
         });
-    });
-</script>
+    </script>
 
 
     <script>
